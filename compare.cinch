@@ -1,0 +1,132 @@
+-- | This library against the libraries it competes with, in one process: the siphasher crate and
+-- PyPI's siphash24 (C behind CPython), called as a Rust or Python program calls them, through
+-- cinch-bindings' `crates` and `pypi` routes. Built on Stage 3 and run by bench/compare.py
+-- (port.json, step "compare"). cinch-slh-dsa's compare.cinch, its pattern copied.
+--
+-- Each case hashes one message `reps` times, every key's first word the tag before it, so no
+-- call can be skipped or shared, and answers the last tag. Every library must answer the same.
+-- The tags are 64-bit: the route has no cheap reader for the crate's 128-bit struct, and
+-- siphash24 has no 128-bit tag. Messages are 1 KiB and 64 KiB. Prints one line per case, library and round: case, library,
+-- nanoseconds, answer. The rounds interleave the libraries.
+
+import data/bytes as bytes
+import data/nat as nat
+import data/string (String)
+import data/string as string
+import route/held (Held, release, with-bytes)
+import siphash/siphash (Rounds, Sip13, Sip24, hash64, key-from-words)
+
+foreign import ccall "cinch_clock_monotonic_ns" now-ns: [IO] I64
+foreign import ccall "siphasher::sip::SipHasher24::new_with_keys" rs24: I64 -> I64 -> [IO] Held
+foreign import ccall "siphasher::sip::SipHasher24::hash" rs24-hash: Held -> Held -> [IO] I64
+foreign import ccall "siphasher::sip::SipHasher13::new_with_keys" rs13: I64 -> I64 -> [IO] Held
+foreign import ccall "siphasher::sip::SipHasher13::hash" rs13-hash: Held -> Held -> [IO] I64
+foreign import ccall "py:siphash24.siphash24(key=)" py24: Held -> Held -> [IO] Held
+foreign import ccall "py:siphash24.siphash13(key=)" py13: Held -> Held -> [IO] Held
+foreign import ccall "py:.intdigest" py-int: Held -> [IO] I64
+
+rounds-wanted: Nat
+rounds-wanted = 21
+
+-- | The key's second word; the first is the tag before.
+key1: I64
+key1 = 0x0f0e0d0c0b0a0908
+
+say: String -> [IO] Unit
+say s = ioWrite (string/to-bytes (string/concat s "\n"))
+
+cat3: String -> String -> String -> String
+cat3 a b c = string/concat a (string/concat b c)
+
+line: String -> String -> I64 -> I64 -> [IO] Unit
+line kase name ns answer =
+  say (cat3 kase " " (cat3 name " " (cat3 (string/from-i64 ns) " " (string/from-i64 answer))))
+
+-- | The bytes 0, 1, 2, ... of a buffer of n.
+#[decreases(left)]
+fill: Bytes -> Nat -> Nat -> U8 -> Unit
+fill b i left x =
+  if left == 0 then ()
+  else if i < bytes/len b then let _ = bytes/set-u8 b i x in fill b (i + 1) (left - 1) (wrapping-add-u8 x 1) else ()
+
+message: Nat -> Bytes
+message n = let b = bytes/new n in let _ = fill b 0 n 0 in b
+
+#[decreases(n)]
+ours: Rounds -> Bytes -> Nat -> U64 -> U64
+ours r m n acc =
+  if n == 0 then acc else ours r m (n - 1) (hash64 r (key-from-words acc (wrapping-i64-to-u64 key1)) m)
+
+ours-io: Rounds -> Bytes -> Nat -> [IO] I64
+ours-io r m n = wrapping-u64-to-i64 (ours r m n 0)
+
+rust-one: Rounds -> Held -> I64 -> [IO] I64
+rust-one r m acc = case r of
+  Sip24 -> do
+    h <- rs24 acc key1
+    t <- rs24-hash h m
+    _ <- release h
+    t
+  Sip13 -> do
+    h <- rs13 acc key1
+    t <- rs13-hash h m
+    _ <- release h
+    t
+
+#[decreases(n)]
+rust: Rounds -> Held -> Nat -> I64 -> [IO] I64
+rust r m n acc =
+  if n == 0 then acc else do
+    t <- rust-one r m acc
+    rust r m (n - 1) t
+
+key-bytes: I64 -> Bytes
+key-bytes a =
+  let b = bytes/new 16 in
+  let _ = bytes/store-le64 b 0 (wrapping-i64-to-u64 a) in
+  let _ = bytes/store-le64 b 8 (wrapping-i64-to-u64 key1) in
+  b
+
+python-one: Rounds -> Held -> Held -> [IO] I64
+python-one r m k = do
+  h <- (case r of
+    Sip24 -> py24 m k
+    Sip13 -> py13 m k)
+  t <- py-int h
+  _ <- release h
+  t
+
+#[decreases(n)]
+python: Rounds -> Held -> Nat -> I64 -> [IO] I64
+python r m n acc =
+  if n == 0 then acc else do
+    t <- with-bytes (key-bytes acc) (\k -> python-one r m k)
+    python r m (n - 1) t
+
+one-case: String -> Rounds -> Bytes -> Nat -> [IO] Unit
+one-case name r m n = with-bytes m (\h -> do
+  t0 <- now-ns
+  a <- ours-io r m n
+  t1 <- now-ns
+  b <- rust r h n 0
+  t2 <- now-ns
+  c <- python r h n 0
+  t3 <- now-ns
+  _ <- line name "cinch-siphash" (wrapping-sub-i64 t1 t0) a
+  _ <- line name "siphasher-rs" (wrapping-sub-i64 t2 t1) b
+  line name "siphash24-py" (wrapping-sub-i64 t3 t2) c)
+
+#[decreases(n)]
+rounds: Bytes -> Bytes -> Nat -> [IO] Unit
+rounds small large n =
+  if n == 0 then () else do
+    _ <- one-case "2-4/1KiB" Sip24 small 640
+    _ <- one-case "2-4/64KiB" Sip24 large 10
+    _ <- one-case "1-3/1KiB" Sip13 small 640
+    _ <- one-case "1-3/64KiB" Sip13 large 10
+    rounds small large (n - 1)
+
+main: [IO] Int
+main = do
+  _ <- rounds (message 1024) (message 65536) rounds-wanted
+  0

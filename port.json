@@ -1,0 +1,85 @@
+{
+ "port": "cinch-siphash",
+ "ship": [
+  "bench",
+  "compare.cinch",
+  "conformance",
+  "conformance.cinch",
+  "crates",
+  "main.cinch",
+  "port.json",
+  "proofs",
+  "siphash",
+  "steps",
+  "upstream.json"
+ ],
+ "steps": {
+  "cinch": {
+   "help": "any cinch command in the tree, on the seed compiler, given after --",
+   "sandbox": "build",
+   "script": "steps/cinch.sh"
+  },
+  "check": {
+   "help": "type-check files (default main.cinch) on the seed compiler; reads only",
+   "sandbox": "build",
+   "script": "steps/check.sh"
+  },
+  "test": {
+   "help": "the test suite on the seed compiler (cinch run main.cinch)",
+   "sandbox": "build",
+   "script": "steps/test.sh"
+  },
+  "stage3": {
+   "help": "the test suite built by Stage 3 and run; argument: the optimisation level (2)",
+   "sandbox": "build",
+   "script": "steps/stage3.sh"
+  },
+  "try": {
+   "help": "probes: build each entry given after -- with Stage 3 at --opt 0 and run it; prints, writes nothing back",
+   "sandbox": "build",
+   "script": "steps/try.sh"
+  },
+  "fetch": {
+   "help": "download the authors' code and vectors at their pin into PORT_SRC, running none of it",
+   "sandbox": "fetch",
+   "script": "steps/fetch.sh"
+  },
+  "conformance": {
+   "help": "the port's tags judged by the authors' vectors and by their code at 2-4 and 1-3 rounds, on a Stage 3 build; argument: the optimisation level (2); reads PORT_SRC/siphash",
+   "sandbox": "build",
+   "script": "steps/conformance.sh"
+  },
+  "lock": {
+   "help": "bring back crates/Cargo.lock as the fetch step resolved it; writes crates/Cargo.lock",
+   "sandbox": "build",
+   "script": "steps/lock.sh",
+   "bring_back": [
+    {
+     "from": "Cargo.lock",
+     "to": "crates/Cargo.lock",
+     "as": "file"
+    }
+   ]
+  },
+  "compare": {
+   "help": "this library against siphasher (Rust) and siphash24 (Python) in one Stage 3 process through the routes; writes the record to PORT_OUT, brought back into bench/results/",
+   "sandbox": "build",
+   "script": "steps/compare.sh",
+   "timing": true,
+   "bring_back": [
+    {
+     "from": "record.json",
+     "to": "bench/results/",
+     "as": "record"
+    }
+   ]
+  }
+ },
+ "sources": {
+  "cinch-bindings": {
+   "ship": [
+    "project/route"
+   ]
+  }
+ }
+}

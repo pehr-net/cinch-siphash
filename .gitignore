@@ -1,0 +1,22 @@
+# Cinch build output, should a run's tree ever be copied back: interfaces, packed archives,
+# LLVM IR, executables. Does not catch a program built under another name; builds go to
+# the runner's PORT_CACHE on the VM, never here.
+build/
+*.ll
+/main
+
+# Rust's build output for competitors/ (only the top-level target directory).
+/competitors/target/
+
+# Python caches.
+__pycache__/
+
+# Editor litter: vim swap files of every letter (.swp, .swo, .swn ...), not only .swp, and
+# backups ending in ~. Does not catch other editors' lock or session files.
+.*.sw?
+*~
+
+# This checkout's run leavings; only the README and the cache tag are tracked.
+scratch/*
+!scratch/README.md
+!scratch/CACHEDIR.TAG

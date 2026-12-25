@@ -1,0 +1,35 @@
+{
+ "upstreams": {
+  "siphash": {
+   "repo": "https://github.com/veorq/SipHash.git",
+   "branch": "master",
+   "commit": "32d067603b93b47828700880649198e0bfbbcffa",
+   "licence": "CC0-1.0, taken from CC0-1.0 OR MIT OR Apache-2.0 WITH LLVM-exception",
+   "licence_file": "LICENSE_CC0",
+   "roles": ["ported-from", "format-spec", "conformance-suite", "test-data"],
+   "note": "The authors' reference code. Its one tag, 1.0 (2021-01), is older than its API of output lengths and its last fixes, so the branch is followed. CC0 is the licence each source file states, for both authors; the MIT text names one of them.",
+   "modules": {"siphash/words.cinch": ["siphash.c"], "siphash/siphash.cinch": ["siphash.c"]},
+   "reads": {"vectors.h": "steps/fetch.sh fetches it; conformance/judge.py reads its 64 and 128-bit SipHash-2-4 vectors", "siphash.c": "the same; the conformance step builds it at 2-4 and 1-3 rounds and judges by it"}
+  },
+  "siphasher": {
+   "repo": "https://github.com/jedisct1/rust-siphash.git",
+   "tag": "1.0.6",
+   "commit": "8c4b8af6f5b0d072af32639115f5812c83891028",
+   "licence": "MIT OR Apache-2.0",
+   "licence_file": "COPYING",
+   "roles": ["reference"],
+   "stable": "^(\\d+)\\.(\\d+)\\.(\\d+)$",
+   "note": "The Rust competitor, crate siphasher 1.0.6, released the day it was pinned (2026-12-24). No code ported from it."
+  },
+  "siphash24": {
+   "repo": "https://github.com/dnicolodi/python-siphash24.git",
+   "tag": "v1.9",
+   "commit": "2f762573726bd0775d85a7ac853958c4e76680a1",
+   "licence": "Apache-2.0, taken from Apache-2.0 OR LGPL-2.1-or-later",
+   "licence_file": "README.rst",
+   "roles": ["reference"],
+   "stable": "^v(\\d+)\\.(\\d+)(?:\\.(\\d+))?$",
+   "note": "The Python competitor, PyPI siphash24 1.9: a Cython wrapper over the C library c-siphash. 64-bit tags only. No code ported from it."
+  }
+ }
+}

@@ -1,0 +1,134 @@
+-- | SipHash on words: the state, a round, and the absorbing of up to eight message bytes held
+-- in one word. Nothing here touches memory, and nothing branches on the key or the state:
+-- the branches are on how many bytes were given, which a caller's lengths decide.
+--
+-- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
+-- The incremental form is this port's own; the reference code hashes a whole message only.
+
+import data/machine (bit-and-u64, bit-or-u64, bit-xor-u64, rotate-left-u64, wrapping-add-u64, wrapping-shl-u64, wrapping-shr-u64, wrapping-sub-u64, wrapping-u64-to-u32)
+
+export State (..), start64, start128, round, compress1, compress2, Stream (..), begin, absorb1, absorb2, held-bits, joined, dropped, completes, last-word, close64, close128, xor-all
+
+-- | The four words of SipHash's state.
+#[repr(C, value)]
+data State = {
+  v0: U64,
+  v1: U64,
+  v2: U64,
+  v3: U64,
+}
+
+-- | The state a 64-bit tag starts from, for a key's two little-endian words.
+#[inline(always)]
+start64: U64 -> U64 -> State
+start64 k0 k1 = State
+  (bit-xor-u64 k0 0x736f6d6570736575)
+  (bit-xor-u64 k1 0x646f72616e646f6d)
+  (bit-xor-u64 k0 0x6c7967656e657261)
+  (bit-xor-u64 k1 0x7465646279746573)
+
+-- | The state a 128-bit tag starts from.
+#[inline(always)]
+start128: U64 -> U64 -> State
+start128 k0 k1 = let s = start64 k0 k1 in State s.v0 (bit-xor-u64 s.v1 0xee) s.v2 s.v3
+
+-- | One SipRound.
+#[inline(always)]
+round: State -> State
+round s =
+  let a0 = wrapping-add-u64 s.v0 s.v1 in
+  let a1 = bit-xor-u64 (rotate-left-u64 s.v1 13) a0 in
+  let b0 = rotate-left-u64 a0 32 in
+  let a2 = wrapping-add-u64 s.v2 s.v3 in
+  let a3 = bit-xor-u64 (rotate-left-u64 s.v3 16) a2 in
+  let c0 = wrapping-add-u64 b0 a3 in
+  let b3 = bit-xor-u64 (rotate-left-u64 a3 21) c0 in
+  let b2 = wrapping-add-u64 a2 a1 in
+  let b1 = bit-xor-u64 (rotate-left-u64 a1 17) b2 in
+  State c0 b1 (rotate-left-u64 b2 32) b3
+
+-- | A message word into the state, one round (SipHash-1-3).
+#[inline(always)]
+compress1: State -> U64 -> State
+compress1 s m =
+  let r = round (State s.v0 s.v1 s.v2 (bit-xor-u64 s.v3 m)) in
+  State (bit-xor-u64 r.v0 m) r.v1 r.v2 r.v3
+
+-- | A message word into the state, two rounds (SipHash-2-4).
+#[inline(always)]
+compress2: State -> U64 -> State
+compress2 s m =
+  let r = round (round (State s.v0 s.v1 s.v2 (bit-xor-u64 s.v3 m))) in
+  State (bit-xor-u64 r.v0 m) r.v1 r.v2 r.v3
+
+-- | A message part-way: the state after every whole word so far, the bytes since then in the
+-- low end of `tail` with zeros above, and the count of all bytes, modulo 2^64.
+#[repr(C, value)]
+data Stream = {
+  state: State,
+  tail: U64,
+  count: U64,
+}
+
+-- | A message with no bytes yet.
+#[inline(always)]
+begin: State -> Stream
+begin s = Stream s 0 0
+
+-- The four words below take a stream's tail t and count r, the bytes w that arrive in its low
+-- end with zeros above, and how many they are, k, from 0 to 8.
+
+-- | The bits held in the tail: 0, 8, ... 56.
+#[inline(always)]
+held-bits: U64 -> U64
+held-bits r = wrapping-shl-u64 (bit-and-u64 r 7) 3
+
+-- | t with w's bytes put after those it holds; what does not fit is dropped.
+#[inline(always)]
+joined: U64 -> U64 -> U64 -> U64
+joined t r w = bit-or-u64 t (wrapping-shl-u64 w (wrapping-u64-to-u32 (held-bits r)))
+
+-- | The bytes of w that `joined` dropped. Two shifts, so that none held gives none dropped.
+#[inline(always)]
+dropped: U64 -> U64 -> U64
+dropped r w = wrapping-shr-u64 (wrapping-shr-u64 w 1) (wrapping-u64-to-u32 (wrapping-sub-u64 63 (held-bits r)))
+
+-- | Whether k more bytes complete a word.
+#[inline(always)]
+completes: U64 -> U64 -> Bool
+completes r k = le-u64 8 (wrapping-add-u64 (bit-and-u64 r 7) k)
+
+-- | The next k message bytes, in the low end of w with zeros above: SipHash-1-3.
+#[inline(always)]
+absorb1: Stream -> U64 -> U64 -> Stream
+absorb1 s w k = case s of
+  Stream st t r -> case completes r k of
+    True -> Stream (compress1 st (joined t r w)) (dropped r w) (wrapping-add-u64 r k)
+    False -> Stream st (joined t r w) (wrapping-add-u64 r k)
+
+-- | The same for SipHash-2-4.
+#[inline(always)]
+absorb2: Stream -> U64 -> U64 -> Stream
+absorb2 s w k = case s of
+  Stream st t r -> case completes r k of
+    True -> Stream (compress2 st (joined t r w)) (dropped r w) (wrapping-add-u64 r k)
+    False -> Stream st (joined t r w) (wrapping-add-u64 r k)
+
+-- | The closing word: the bytes left over, and the count's low byte on top.
+#[inline(always)]
+last-word: Stream -> U64
+last-word s = bit-or-u64 s.tail (wrapping-shl-u64 s.count 56)
+
+#[inline(always)]
+xor-all: State -> U64
+xor-all s = bit-xor-u64 (bit-xor-u64 s.v0 s.v1) (bit-xor-u64 s.v2 s.v3)
+
+-- | The state before a 64-bit tag's closing rounds.
+#[inline(always)]
+close64: State -> State
+close64 s = State s.v0 s.v1 (bit-xor-u64 s.v2 0xff) s.v3
+
+-- | The state before a 128-bit tag's closing rounds.
+#[inline(always)]
+close128: State -> State
+close128 s = State s.v0 s.v1 (bit-xor-u64 s.v2 0xee) s.v3
