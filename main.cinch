@@ -8,7 +8,7 @@ import data/machine (bit-xor-u64, wrapping-shl-u64)
 import data/nat as nat
 import data/string (String)
 import data/string as string
-import siphash/siphash (Key, Rounds, Sip13, Sip24, Tag128, hash128, hash64, key-from-bytes, key-from-words, open128, open64, same-tag128, tag128, tag128-bytes, tag128-from-bytes, tag64, update128, update64, verify128, verify64)
+import siphash/siphash (Key, Rounds, Sip13, Sip24, Tag128, hash128, hash64, key-from-bytes, key-from-words, open128, open64, same-tag128, tag128, tag128-bytes, tag128-from-bytes, tag128-from-u128, tag128-hex, tag128-to-u128, tag64, tag64-hex, update128, update64, update64-u16, update64-u32, update64-u64, update64-u8, verify128, verify64)
 import text/show (nat-to-string)
 
 say: String -> [IO] Unit
@@ -86,6 +86,11 @@ checks = [
   ("equal differences in both halves are refused", let w = hash128 Sip24 the-key the-message in not (verify128 the-key the-message (Tag128 (bit-xor-u64 w.first 5) (bit-xor-u64 w.second 5)))),
   ("a tag to bytes and back", case tag128-from-bytes (tag128-bytes (hash128 Sip24 the-key the-message)) of Some t -> verify128 the-key the-message t; None -> False),
   ("a tag of 15 bytes is refused", case tag128-from-bytes (counting 15 0) of Some _ -> False; None -> True),
+  ("the bytes 0 to 14 given as four numbers", tag64 (update64-u8 (update64-u16 (update64-u32 (update64-u64 (open64 Sip24 the-key) 0x0706050403020100) 0x0b0a0908) 0x0d0c) 0x0e) == 0xa129ca6149be45e5),
+  ("a tag as one number and back", let w = hash128 Sip24 the-key the-message in same-tag128 (tag128-from-u128 (tag128-to-u128 w)) w),
+  ("a tag's second word is the number's high half", same-tag128 (tag128-from-u128 0x0f0e0d0c0b0a09080706050403020100) (Tag128 0x0706050403020100 0x0f0e0d0c0b0a0908)),
+  ("the paper's tag as text", tag64-hex 0xa129ca6149be45e5 == string/to-bytes "e545be4961ca29a1"),
+  ("a 128-bit tag as text", tag128-hex (Tag128 0xefcdab8967452301 0x9f8e7d6c5b4a3f0a) == string/to-bytes "0123456789abcdef0a3f4a5b6c7d8e9f"),
   ("40 bytes in three pieces, SipHash-2-4", cuts-x Sip24 40 40 0 == 0),
   ("40 bytes in three pieces, SipHash-1-3", cuts-x Sip13 40 40 0 == 0)]
 

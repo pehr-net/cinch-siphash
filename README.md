@@ -34,7 +34,8 @@ bug is ours.
 | SipHash-2-4, the authors' default, and SipHash-1-3, with fewer rounds, for hash tables | Written |
 | Tags of 64 and of 128 bits | Written |
 | A message given whole, or in pieces of any length | Written |
-| A key from its 16 bytes; a tag as the authors' bytes | Written |
+| A number added to a message as its little-endian bytes: 8, 16, 32 or 64 bits. Rust's `write_usize` is the 64-bit one, as on x86-64; where a word is smaller, Rust's own gives another tag | Written |
+| A key from its 16 bytes; a tag as the authors' bytes, as hex digits, or, for 128 bits, as one number | Written |
 | Checking a tag with a function of its own, for SipHash-2-4 | Written |
 | Calling it from Rust and Python | Written; see [docs/package-readme.md](docs/package-readme.md) |
 | Calling it from C | Planned |

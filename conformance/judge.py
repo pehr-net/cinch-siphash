@@ -44,6 +44,20 @@ def authors(n):
     return bytes(range(16)), bytes(range(n))
 
 
+def numbers(n):
+    """conformance.cinch's n numbers for length n, as the bytes they stand for."""
+    seed, message = n * 7919 + 0x3333, b""
+    for i in range(n):
+        x = mix((seed + i) & MASK)
+        wide = 1 << (x >> 62)
+        message += (x & ((1 << 8 * wide) - 1)).to_bytes(wide, "little")
+    return made(n)[0], message
+
+
+def as_text(tag):
+    return tag.hex().encode()
+
+
 def vectors(text, name):
     body = re.search(rf"{name}\[64\]\[\d+\]\s*=\s*\{{(.*?)\n\}};", text, re.S).group(1)
     return [bytes(int(b, 16) for b in re.findall(r"0x[0-9a-fA-F]{2}", row)) for row in re.findall(r"\{([^{}]*)\}", body)]
@@ -84,14 +98,20 @@ def main():
     data, at = sys.stdin.buffer.read(), 0
     for rounds in ((1, 3), (2, 4)):
         for size in (8, 16):
-            for kind, count, case in (("authors' messages", 64, authors), ("made messages", 1101, made), ("the same in pieces", 1101, made)):
+            groups = [("authors' messages", 64, authors, bytes), ("made messages", 1101, made, bytes),
+                      ("the same in pieces", 1101, made, bytes), ("given as numbers", 201, numbers, bytes),
+                      ("as text", 64, authors, as_text)]
+            if size == 16:
+                groups += [("to one number", 64, authors, bytes), ("from one number", 64, authors, bytes)]
+            for kind, count, case, form in groups:
                 right = 0
                 for n in range(count):
-                    tag = data[at:at + size]
-                    at += size
-                    good = tag == reference[rounds](*case(n), size)
+                    due = form(reference[rounds](*case(n), size))
+                    tag = data[at:at + len(due)]
+                    at += len(due)
+                    good = tag == due
                     if rounds == (2, 4) and case is authors:
-                        good = good and tag == published[size][n]
+                        good = good and tag == form(published[size][n])
                     right += good
                 bad += count - right
                 by = "vectors and code" if rounds == (2, 4) and case is authors else "code"

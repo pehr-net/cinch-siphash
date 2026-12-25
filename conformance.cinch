@@ -3,13 +3,18 @@
 --
 --   a. the authors' key and messages, lengths 0 to 63;
 --   b. a key and message `mix` makes from the length, lengths 0 to 1100;
---   c. the same messages given in pieces of 0 to 23 bytes, cut where `mix` says.
+--   c. the same messages given in pieces of 0 to 23 bytes, cut where `mix` says;
+--   d. a key from the length, and as many numbers as the length, 0 to 200, each of one, two, four or
+--      eight bytes as `mix` says;
+--   e. the tags of a. as text;
+--   f. for 128 bits, the tags of a. through one 128-bit number: to it, and then from it.
 --
 -- The judge makes the same keys, messages and order with its own code.
 
 import data/bytes as bytes
 import data/nat as nat
-import siphash/siphash (Tag128, Hasher128, Hasher64, Key, Rounds, Sip13, Sip24, hash128, hash64, key-from-words, open128, open64, tag128, tag128-bytes, tag64, tag64-bytes, update128, update64)
+import data/wide (wrapping-shr-u128, wrapping-u128-to-u64)
+import siphash/siphash (Tag128, Hasher128, Hasher64, Key, Rounds, Sip13, Sip24, hash128, hash64, key-from-words, open128, open64, tag128, tag128-bytes, tag128-from-u128, tag128-hex, tag128-to-u128, tag64, tag64-bytes, tag64-hex, update128, update128-u16, update128-u32, update128-u64, update128-u8, update64, update64-u16, update64-u32, update64-u64, update64-u8)
 
 -- | SplitMix64's output function.
 mix: U64 -> U64
@@ -85,6 +90,47 @@ pieces128 n m x turns h =
   if turns == 0 then update128 h (piece m x n)
   else pieces128 n m y (turns - 1) (update128 h (piece m x y))
 
+-- | One number into h: x's top two bits say how wide, and its low bytes are given.
+number64: U64 -> Hasher64 -> Hasher64
+number64 x h =
+  let wide = wrapping-shr-u64 x 62 in
+  if wide == 0 then update64-u8 h (wrapping-u64-to-u8 x)
+  else if wide == 1 then update64-u16 h (wrapping-u64-to-u16 x)
+  else if wide == 2 then update64-u32 h (wrapping-u64-to-u32 x)
+  else update64-u64 h x
+
+-- | `left` numbers into h, from `mix` seed, `mix` (seed + 1), ...
+#[decreases(left)]
+numbers64: Nat -> U64 -> Hasher64 -> Hasher64
+numbers64 left seed h =
+  if left == 0 then h else numbers64 (left - 1) (wrapping-add-u64 seed 1) (number64 (mix seed) h)
+
+-- | One number into h: x's top two bits say how wide, and its low bytes are given.
+number128: U64 -> Hasher128 -> Hasher128
+number128 x h =
+  let wide = wrapping-shr-u64 x 62 in
+  if wide == 0 then update128-u8 h (wrapping-u64-to-u8 x)
+  else if wide == 1 then update128-u16 h (wrapping-u64-to-u16 x)
+  else if wide == 2 then update128-u32 h (wrapping-u64-to-u32 x)
+  else update128-u64 h x
+
+-- | `left` numbers into h, from `mix` seed, `mix` (seed + 1), ...
+#[decreases(left)]
+numbers128: Nat -> U64 -> Hasher128 -> Hasher128
+numbers128 left seed h =
+  if left == 0 then h else numbers128 (left - 1) (wrapping-add-u64 seed 1) (number128 (mix seed) h)
+
+number-seed: Nat -> U64
+number-seed n = wrapping-add-u64 (wrapping-mul-u64 (word-of n) 7919) 0x3333
+
+-- | A 128-bit number's bytes, little-endian, written here and not by the library.
+number-bytes: U128 -> Bytes
+number-bytes x =
+  let b = bytes/new 16 in
+  let _ = bytes/store-le64 b 0 (wrapping-u128-to-u64 x) in
+  let _ = bytes/store-le64 b 8 (wrapping-u128-to-u64 (wrapping-shr-u128 x 64)) in
+  b
+
 put64: U64 -> [IO] Unit
 put64 t = ioWrite (tag64-bytes t)
 
@@ -95,18 +141,32 @@ data Case
   | Authors: Case
   | Whole: Case
   | Pieces: Case
+  | Numbers: Case
+  | Text: Case
+  | To: Case
+  | From: Case
 
 one64: Rounds -> Case -> Nat -> [IO] Unit
 one64 r c n = case c of
   Authors -> put64 (hash64 r authors-key (authors n))
   Whole -> put64 (hash64 r (key-of n) (message n))
   Pieces -> put64 (tag64 (pieces64 n (message n) 0 150 (open64 r (key-of n))))
+  Numbers -> put64 (tag64 (numbers64 n (number-seed n) (open64 r (key-of n))))
+  Text -> ioWrite (tag64-hex (hash64 r authors-key (authors n)))
+  To -> ()
+  From -> ()
 
 one128: Rounds -> Case -> Nat -> [IO] Unit
 one128 r c n = case c of
   Authors -> put128 (hash128 r authors-key (authors n))
   Whole -> put128 (hash128 r (key-of n) (message n))
   Pieces -> put128 (tag128 (pieces128 n (message n) 0 150 (open128 r (key-of n))))
+  Numbers -> put128 (tag128 (numbers128 n (number-seed n) (open128 r (key-of n))))
+  Text -> ioWrite (tag128-hex (hash128 r authors-key (authors n)))
+  To -> ioWrite (number-bytes (tag128-to-u128 (hash128 r authors-key (authors n))))
+  From ->
+    let b = tag128-bytes (hash128 r authors-key (authors n)) in
+    if 16 <= bytes/len-i64 b then put128 (tag128-from-u128 (bytes/load-u128-at b 0)) else ()
 
 -- | Lengths from n on, `left` of them.
 #[decreases(left)]
@@ -128,9 +188,15 @@ both r = do
   _ <- run64 r Authors 0 64
   _ <- run64 r Whole 0 1101
   _ <- run64 r Pieces 0 1101
+  _ <- run64 r Numbers 0 201
+  _ <- run64 r Text 0 64
   _ <- run128 r Authors 0 64
   _ <- run128 r Whole 0 1101
-  run128 r Pieces 0 1101
+  _ <- run128 r Pieces 0 1101
+  _ <- run128 r Numbers 0 201
+  _ <- run128 r Text 0 64
+  _ <- run128 r To 0 64
+  run128 r From 0 64
 
 main: [IO] Int
 main = do

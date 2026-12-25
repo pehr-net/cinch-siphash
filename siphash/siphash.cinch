@@ -4,7 +4,8 @@
 -- One message whole: `hash64 Sip24 key message`, `hash128`. In pieces: `open64 Sip24 key`,
 -- `update64` once per piece, `tag64`; a Hasher is a value, so an earlier one can be carried on
 -- from again. A tag is one or two words; `tag64-bytes` and `tag128-bytes` give the authors'
--- byte order, and `tag128-from-bytes` reads a tag that came in.
+-- byte order, and `tag128-from-bytes` reads a tag that came in. `update64-u32` and its like take a
+-- number as its little-endian bytes, without a buffer for them.
 --
 -- To check a message's tag, call `verify128`, or `same-tag128` for one made in pieces. Never
 -- compare a Tag128's two words with `&&`, nor a tag's bytes with a compare that stops early:
@@ -28,15 +29,16 @@
 -- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
 
 import data/bytes as bytes
-import data/machine (bit-and-i64, bit-and-u64, bit-or-u64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
+import data/machine (bit-and-i64, bit-and-u64, bit-or-u64, bit-xor-u64, u16-to-u64, u32-to-u64, u8-to-u64, wrapping-add-i64, wrapping-add-u64, wrapping-i64-to-u64, wrapping-mul-u64, wrapping-shl-u64, wrapping-shr-u64, wrapping-sub-i64)
 import data/nat as nat
-import data/wide (wrapping-shr-u128, wrapping-u128-to-u64)
+import data/wide (bit-or-u128, u64-to-u128, wrapping-shl-u128, wrapping-shr-u128, wrapping-u128-to-u64)
 import siphash/read (part-at, word-at)
 import siphash/words (State, Stream, absorb1, absorb2, begin, close128, close64, compress1, compress2, last-word, plus, round, start128, start64, xor-all)
 
-export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes, tag64-from-bytes, tag128-from-bytes
+export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes, tag64-from-bytes, tag128-from-bytes, tag64-hex, tag128-hex, tag128-to-u128, tag128-from-u128
 export verify64, verify128, same-tag128
 export Hasher64, open64, update64, tag64, Hasher128, open128, update128, tag128
+export update64-u8, update64-u16, update64-u32, update64-u64, update128-u8, update128-u16, update128-u32, update128-u64
 
 -- | Rounds for each word and to close: 1 and 3, or 2 and 4.
 data Rounds
@@ -172,6 +174,12 @@ add r s b =
       if even then absorb2 (Stream (state2 b s.state) 0 c) w (wrapping-i64-to-u64 k)
       else absorb2 (stream2 b s) w (wrapping-i64-to-u64 k)
 
+-- | A number's k bytes into s, little-endian: w holds them in its low end with zeros above.
+add-number: Rounds -> Stream -> U64 -> U64 -> Stream
+add-number r s w k = case r of
+  Sip13 -> absorb1 s w k
+  Sip24 -> absorb2 s w k
+
 -- | The last word in, before the closing rounds.
 #[inline(always)]
 sealed: Rounds -> Stream -> State
@@ -215,6 +223,20 @@ open64 r k = case k of Key k0 k1 -> Hasher64 r (begin (start64 k0 k1))
 update64: Hasher64 -> Bytes -> Hasher64
 update64 h b = case h of Hasher64 r s -> Hasher64 r (add r s b)
 
+-- | A number's little-endian bytes, as `update64` would take them. Rust's write_usize is `update64-u64`
+-- where a word is 64 bits.
+update64-u8: Hasher64 -> U8 -> Hasher64
+update64-u8 h x = case h of Hasher64 r s -> Hasher64 r (add-number r s (u8-to-u64 x) 1)
+
+update64-u16: Hasher64 -> U16 -> Hasher64
+update64-u16 h x = case h of Hasher64 r s -> Hasher64 r (add-number r s (u16-to-u64 x) 2)
+
+update64-u32: Hasher64 -> U32 -> Hasher64
+update64-u32 h x = case h of Hasher64 r s -> Hasher64 r (add-number r s (u32-to-u64 x) 4)
+
+update64-u64: Hasher64 -> U64 -> Hasher64
+update64-u64 h x = case h of Hasher64 r s -> Hasher64 r (add-number r s x 8)
+
 tag64: Hasher64 -> U64
 tag64 h = case h of Hasher64 r s -> finish64 r s
 
@@ -227,6 +249,19 @@ open128 r k = case k of Key k0 k1 -> Hasher128 r (begin (start128 k0 k1))
 
 update128: Hasher128 -> Bytes -> Hasher128
 update128 h b = case h of Hasher128 r s -> Hasher128 r (add r s b)
+
+-- | A number's little-endian bytes, as `update128` would take them.
+update128-u8: Hasher128 -> U8 -> Hasher128
+update128-u8 h x = case h of Hasher128 r s -> Hasher128 r (add-number r s (u8-to-u64 x) 1)
+
+update128-u16: Hasher128 -> U16 -> Hasher128
+update128-u16 h x = case h of Hasher128 r s -> Hasher128 r (add-number r s (u16-to-u64 x) 2)
+
+update128-u32: Hasher128 -> U32 -> Hasher128
+update128-u32 h x = case h of Hasher128 r s -> Hasher128 r (add-number r s (u32-to-u64 x) 4)
+
+update128-u64: Hasher128 -> U64 -> Hasher128
+update128-u64 h x = case h of Hasher128 r s -> Hasher128 r (add-number r s x 8)
 
 tag128: Hasher128 -> Tag128
 tag128 h = case h of Hasher128 r s -> finish128 r s
@@ -250,6 +285,45 @@ tag64-from-bytes b =
 tag128-from-bytes: Bytes -> Option Tag128
 tag128-from-bytes b =
   if bytes/len-i64 b == 16 then Some (Tag128 (word-at b 0) (word-at b 8)) else None
+
+-- | A tag as one number: its sixteen bytes, little-endian.
+tag128-to-u128: Tag128 -> U128
+tag128-to-u128 t = bit-or-u128 (u64-to-u128 t.first) (wrapping-shl-u128 (u64-to-u128 t.second) 64)
+
+tag128-from-u128: U128 -> Tag128
+tag128-from-u128 x = Tag128 (wrapping-u128-to-u64 x) (wrapping-u128-to-u64 (wrapping-shr-u128 x 64))
+
+-- Tags as text -----------------------------------------------------------------------------
+
+-- | The low four bytes of w as eight hex digits, in the order store-le64 writes them: each byte
+-- goes to two, its high half first, and a half above 9 gets 39 more to reach the letters. No branch
+-- and no table, so the time taken tells nothing of w.
+hex-word: U64 -> U64
+hex-word w =
+  let a = bit-and-u64 w 0xffffffff in
+  let b = bit-and-u64 (bit-or-u64 a (wrapping-shl-u64 a 16)) 0x0000ffff0000ffff in
+  let c = bit-and-u64 (bit-or-u64 b (wrapping-shl-u64 b 8)) 0x00ff00ff00ff00ff in
+  let halves = bit-or-u64 (bit-and-u64 (wrapping-shr-u64 c 4) 0x000f000f000f000f) (wrapping-shl-u64 (bit-and-u64 c 0x000f000f000f000f) 8) in
+  let above9 = bit-and-u64 (wrapping-shr-u64 (wrapping-add-u64 halves 0x0606060606060606) 4) 0x0101010101010101 in
+  wrapping-add-u64 (wrapping-add-u64 halves 0x3030303030303030) (wrapping-mul-u64 above9 39)
+
+-- | `tag64-bytes` as sixteen hex digits in lower case, in ASCII.
+tag64-hex: U64 -> Bytes
+tag64-hex t =
+  let b = bytes/new 16 in
+  let _ = bytes/store-le64 b 0 (hex-word t) in
+  let _ = bytes/store-le64 b 8 (hex-word (wrapping-shr-u64 t 32)) in
+  b
+
+-- | `tag128-bytes` as thirty-two.
+tag128-hex: Tag128 -> Bytes
+tag128-hex t =
+  let b = bytes/new 32 in
+  let _ = bytes/store-le64 b 0 (hex-word t.first) in
+  let _ = bytes/store-le64 b 8 (hex-word (wrapping-shr-u64 t.first 32)) in
+  let _ = bytes/store-le64 b 16 (hex-word t.second) in
+  let _ = bytes/store-le64 b 24 (hex-word (wrapping-shr-u64 t.second 32)) in
+  b
 
 -- Checking a tag ---------------------------------------------------------------------------
 
