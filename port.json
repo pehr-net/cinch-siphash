@@ -1,14 +1,26 @@
 {
  "port": "cinch-siphash",
+ "exports": {
+  "module": "cinch-siphash.cinch",
+  "cases": "conformance/routes"
+ },
+ "results": [
+  "conformance/"
+ ],
  "ship": [
+  "LICENSE",
+  "LICENSE.siphash",
+  "NOTICE",
   "bench",
+  "cinch-siphash.cinch",
   "compare.cinch",
   "conformance",
   "conformance.cinch",
   "crates",
+  "docs/package-readme.md",
   "main.cinch",
+  "package.toml",
   "port.json",
-  "proofs",
   "siphash",
   "steps",
   "upstream.json"
@@ -78,7 +90,7 @@
  "sources": {
   "cinch-bindings": {
    "ship": [
-    "project/route"
+    "project"
    ]
   }
  }

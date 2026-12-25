@@ -1,0 +1,32 @@
+# cinch-siphash as a Cinch package: Cinch's own manifest (schema 2). The version is the
+# repository's one number: a release moves it here and nowhere else.
+#
+# `modules` names none: a program's modules are found from its imports, and the seed compiler
+# refuses a manifest without the key.
+schema = 2
+name = "pehr-net/cinch-siphash"
+version = "0.1.0"
+description = "SipHash-2-4 and SipHash-1-3 tags of 64 and 128 bits, and a check of a tag, written in Cinch"
+# The library follows the authors' C code, taken under CC0-1.0: NOTICE.
+license = "Apache-2.0 AND CC0-1.0"
+license-file = "LICENSE"
+modules = []
+
+# What the kit's `package` step reads for the wheel and the crate (cinch-bindings'
+# project/README.md, "Publishing to PyPI and crates.io"). Cinch's tools ignore this table.
+[publish]
+readme = "docs/package-readme.md"
+notices = ["NOTICE", "LICENSE.siphash"]
+authors = ["Pehr Anderson"]
+# crates.io takes the first five keywords; PyPI takes them all.
+keywords = ["siphash", "hash", "mac", "authentication", "cinch"]
+categories = ["cryptography"]
+# PyPI's trove classifiers, licence ones excepted: the licence is an SPDX expression.
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security :: Cryptography",
+]
+requires-python = ">=3.9"

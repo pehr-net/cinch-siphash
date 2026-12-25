@@ -1,0 +1,77 @@
+-- | cinch-siphash called from Rust and Python (cinch-bindings' docs/callable.md): SipHash-2-4 and
+-- SipHash-1-3 tags of 64 and 128 bits, and a check of a SipHash-2-4 tag, each a thin wrapper over
+-- siphash/siphash.
+--
+-- A tag function takes the key and the message and gives the tag as the authors' bytes, 8 or 16. A
+-- check takes the key, the message and the tag, gives no bytes when the tag is right, and refuses
+-- otherwise, so a caller who does not look at the answer cannot take a wrong tag for a right one.
+--
+-- What a refusal's code means: 1 the key is not 16 bytes, 2 the tag has the wrong length,
+-- 3 the tag is not this message's.
+
+import data/bytes
+import data/core
+import data/machine (wrapping-sub-i64)
+import route/lent (lent-at, lent-bytes, lent-out)
+import siphash/siphash (Key, Rounds, Sip13, Sip24, hash128, hash64, key-from-bytes, tag128-bytes, tag128-from-bytes, tag64-bytes, tag64-from-bytes, verify128, verify64)
+
+-- | A 64-bit tag's bytes, or the refusal of a key that is not 16 bytes.
+given64: Rounds -> Bytes -> Bytes -> RawPtr U8 -> I64 -> [IO] I64
+given64 r key message out cap = case key-from-bytes key of
+  None -> wrapping-sub-i64 0 1
+  Some k -> lent-out (tag64-bytes (hash64 r k message)) (lent-at out) cap
+
+given128: Rounds -> Bytes -> Bytes -> RawPtr U8 -> I64 -> [IO] I64
+given128 r key message out cap = case key-from-bytes key of
+  None -> wrapping-sub-i64 0 1
+  Some k -> lent-out (tag128-bytes (hash128 r k message)) (lent-at out) cap
+
+checked64: Bytes -> Bytes -> Bytes -> I64
+checked64 key message tag = case key-from-bytes key of
+  None -> wrapping-sub-i64 0 1
+  Some k -> case tag64-from-bytes tag of
+    None -> wrapping-sub-i64 0 2
+    Some t -> if verify64 k message t then 0 else wrapping-sub-i64 0 3
+
+checked128: Bytes -> Bytes -> Bytes -> I64
+checked128 key message tag = case key-from-bytes key of
+  None -> wrapping-sub-i64 0 1
+  Some k -> case tag128-from-bytes tag of
+    None -> wrapping-sub-i64 0 2
+    Some t -> if verify128 k message t then 0 else wrapping-sub-i64 0 3
+
+siphash24-tag64: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+siphash24-tag64 key key-len message message-len out cap =
+  given64 Sip24 (lent-bytes key key-len) (lent-bytes message message-len) out cap
+
+foreign export ccall "csip_24_tag64" siphash24-tag64: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+
+siphash24-tag128: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+siphash24-tag128 key key-len message message-len out cap =
+  given128 Sip24 (lent-bytes key key-len) (lent-bytes message message-len) out cap
+
+foreign export ccall "csip_24_tag128" siphash24-tag128: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+
+siphash13-tag64: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+siphash13-tag64 key key-len message message-len out cap =
+  given64 Sip13 (lent-bytes key key-len) (lent-bytes message message-len) out cap
+
+foreign export ccall "csip_13_tag64" siphash13-tag64: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+
+siphash13-tag128: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+siphash13-tag128 key key-len message message-len out cap =
+  given128 Sip13 (lent-bytes key key-len) (lent-bytes message message-len) out cap
+
+foreign export ccall "csip_13_tag128" siphash13-tag128: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> [IO] I64
+
+siphash24-verify64: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> I64
+siphash24-verify64 key key-len message message-len tag tag-len out cap =
+  checked64 (lent-bytes key key-len) (lent-bytes message message-len) (lent-bytes tag tag-len)
+
+foreign export ccall "csip_24_verify64" siphash24-verify64: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> I64
+
+siphash24-verify128: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> I64
+siphash24-verify128 key key-len message message-len tag tag-len out cap =
+  checked128 (lent-bytes key key-len) (lent-bytes message message-len) (lent-bytes tag tag-len)
+
+foreign export ccall "csip_24_verify128" siphash24-verify128: RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> RawPtr U8 -> I64 -> I64
