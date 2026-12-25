@@ -73,9 +73,9 @@ All on programs built by Cinch's Stage 3 compiler at dd48b4847.
   tag sizes, for messages of 0 to 1,100 bytes, whole and in pieces. 128 of them are checked against the
   authors' published vectors, which exist for SipHash-2-4 only. The rest, SipHash-1-3 included, are
   checked against the authors' C code, built at the same number of rounds.
-- **The test suite:** 13 checks pass. They include the worked example in the SipHash paper, keys of the
-  wrong length, a 40-byte message cut into three pieces in every possible way, and the refusal of a tag
-  with any one bit wrong.
+- **The test suite:** 13 checks pass, built by either of Cinch's compilers. They include the worked
+  example in the SipHash paper, keys of the wrong length, a 40-byte message cut into three pieces in
+  every possible way, and the refusal of a tag with any one bit wrong.
 - **From Rust and Python:** 64 calls through the Rust and Python packages, each installed
   offline as a user would, give the right answer or the right refusal, the same from both, and nothing
   leaked. The packages are not published.

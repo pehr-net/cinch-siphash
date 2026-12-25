@@ -1,7 +1,7 @@
 {
- "date": "2026-12-25T10:25:41-0600",
- "port_commit": "93525744e",
- "machine": "cinchb",
+ "date": "2026-12-25T10:51:13-0600",
+ "port_commit": "80f65ead1",
+ "machine": "chatg",
  "opt": 2,
  "compiler": {
   "name": "Cinch Stage 3",
@@ -9,7 +9,7 @@
   "upstream_date": "2026-12-24",
   "patches": [],
   "tree_diff_sha256": null,
-  "stage3_sha256": "34daddd195625ed613a2c95cbb310ffd1e82a20e470bc2080ffb42f0abe835b3",
+  "stage3_sha256": "f8eb992e6eb09eedbdcd7b552e421fa644b514d3fac741a731e42035c51b7a5d",
   "driver_sha256": "2be93aa7868957d6b370bb8e2f9311badc6670afb3dcee47d9deba0e6349cd19",
   "driver_key": "decb48720986a595",
   "target": "x86_64-pc-linux-gnu",
@@ -18,7 +18,7 @@
  },
  "claims": {
   "crypto/bounds-no-fault": {
-   "claim": "for a message, a key and a tag of every length, each byte that siphash/read, words and siphash read or write lies inside its buffer: each load and store carries its bound as a data/bytes precondition, proved from the test at its site or from the bound in last8's type. No trap is reachable there: each conversion between Nat and I64 and each Nat subtraction carries its evidence, nothing divides, and every shift and sum is a total wrapping form. It says where memory is touched, not that the tag is right: a load whose test fails gives 0. Running out of memory is outside the claim, and so is cinch-siphash.cinch, which takes addresses from Rust and Python",
+   "claim": "for a message, a key and a tag of every length, each byte that siphash/read, words and siphash read or write lies inside its buffer: each load and store carries its bound as a data/bytes precondition, proved from the test at its site or from the bound its loop is given. No trap is reachable there: each conversion between Nat and I64 and each Nat subtraction carries its evidence, nothing divides, and every shift and sum is a total wrapping form. It says where memory is touched, not that the tag is right: a load whose test fails gives 0. Running out of memory is outside the claim, and so is cinch-siphash.cinch, which takes addresses from Rust and Python",
    "check": "proofs/check.cinch",
    "built": true,
    "obligations": null,
@@ -26,14 +26,14 @@
     "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
     "proofs/false/bounds-no-fault/byte-read.cinch": "fc93275dece78d44b579728b29c63b66f48e22e8",
     "proofs/false/bounds-no-fault/half-read.cinch": "756f8e0c8e013401a432f1b9765862e9747b7ea5",
-    "proofs/false/bounds-no-fault/last-position.cinch": "f4a74f71b035812f9ce1e7c7bd962c22fa5966b9",
-    "proofs/false/bounds-no-fault/message-pairs.cinch": "d83e5145abbb361cce637202a89ca17769374cef",
-    "proofs/false/bounds-no-fault/message-words.cinch": "ad354e468635ebe4582e798831e4b3458a9fc413",
+    "proofs/false/bounds-no-fault/last-position.cinch": "97157e1dd371fa289d39c59d59e62e4b73afe502",
+    "proofs/false/bounds-no-fault/message-pairs.cinch": "e79a1f27b0ddddc97e2923ebecd7b1c5ee5aa23f",
+    "proofs/false/bounds-no-fault/message-words.cinch": "f0e1490828df8581ae98ce0c41b381ba64193551",
     "proofs/false/bounds-no-fault/tag-write.cinch": "f16e696fd8b2b910bfa0162eac0a28d0c37b6c17",
-    "proofs/false/bounds-no-fault/word-below-zero.cinch": "06a76204637564134cfe30127eab40db5abe604c",
-    "proofs/false/bounds-no-fault/word-read.cinch": "921264d2b811a4859dcc85b70ec1932e13bce9d3",
-    "siphash/read.cinch": "95497f5f17687fac3b6739c19aef18b077133c9d",
-    "siphash/siphash.cinch": "8908757da5c5ddbca69ede0eaf87a254180f20c9",
+    "proofs/false/bounds-no-fault/word-below-zero.cinch": "1d65265d8d28b407ce6decbe86e204f29743ae00",
+    "proofs/false/bounds-no-fault/word-read.cinch": "d9cc2a7e1b0a12bbba40c4b0090730bad43006a5",
+    "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
+    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -55,11 +55,11 @@
    "obligations": null,
    "files": {
     "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
-    "proofs/false/terminates/no-step.cinch": "84729b717b4bfd9f06b7c146f746fe35352605ab",
-    "proofs/false/terminates/pairs-no-step.cinch": "daa3a2512aa1fbe92daef7ce4369a26e00637053",
-    "proofs/false/terminates/step-back.cinch": "9a29007bf29d90d378c48f0ef7766bbc63c0651d",
-    "siphash/read.cinch": "95497f5f17687fac3b6739c19aef18b077133c9d",
-    "siphash/siphash.cinch": "8908757da5c5ddbca69ede0eaf87a254180f20c9",
+    "proofs/false/terminates/no-step.cinch": "c40d6e9d8e9a0b7465a3f08c2a89eff1491f3f0f",
+    "proofs/false/terminates/pairs-no-step.cinch": "f4082b53f465650a012a19f2c6c004be1812700b",
+    "proofs/false/terminates/step-back.cinch": "906b6d26d008716f31210ad065d2fc9a4402165e",
+    "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
+    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -87,8 +87,8 @@
     "proofs/false/effects-ambient/env-key/tag.cinch": "44e3b62b9a554740dc581f6c9fcba75be63d8e65",
     "proofs/false/effects-ambient/raw-load.cinch": "8c00fc6a8942d65336fa2386b0312fa75e00a9af",
     "proofs/false/effects-ambient/raw-load/word.cinch": "cc796f3bb923a03641516e43c7c4305204ebdaa0",
-    "siphash/read.cinch": "95497f5f17687fac3b6739c19aef18b077133c9d",
-    "siphash/siphash.cinch": "8908757da5c5ddbca69ede0eaf87a254180f20c9",
+    "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
+    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -114,8 +114,8 @@
     "proofs/false/effects-ambient/env-key/tag.cinch": "44e3b62b9a554740dc581f6c9fcba75be63d8e65",
     "proofs/false/effects-ambient/raw-load.cinch": "8c00fc6a8942d65336fa2386b0312fa75e00a9af",
     "proofs/false/effects-ambient/raw-load/word.cinch": "cc796f3bb923a03641516e43c7c4305204ebdaa0",
-    "siphash/read.cinch": "95497f5f17687fac3b6739c19aef18b077133c9d",
-    "siphash/siphash.cinch": "8908757da5c5ddbca69ede0eaf87a254180f20c9",
+    "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
+    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -139,8 +139,8 @@
     "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
     "proofs/false/effects-foreign/libc-compare.cinch": "51e65000fbdcc02a541f5f8d161b4a15117475e0",
     "proofs/false/effects-foreign/libc-compare/same.cinch": "10ace6af1069e8fdbe3169590f516f207f095718",
-    "siphash/read.cinch": "95497f5f17687fac3b6739c19aef18b077133c9d",
-    "siphash/siphash.cinch": "8908757da5c5ddbca69ede0eaf87a254180f20c9",
+    "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
+    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
