@@ -1,7 +1,7 @@
 {
- "date": "2026-12-25T10:51:13-0600",
- "port_commit": "80f65ead1",
- "machine": "chatg",
+ "date": "2026-12-25T14:22:05-0600",
+ "port_commit": "2f21e755a",
+ "machine": "cinchb",
  "opt": 2,
  "compiler": {
   "name": "Cinch Stage 3",
@@ -9,7 +9,7 @@
   "upstream_date": "2026-12-24",
   "patches": [],
   "tree_diff_sha256": null,
-  "stage3_sha256": "f8eb992e6eb09eedbdcd7b552e421fa644b514d3fac741a731e42035c51b7a5d",
+  "stage3_sha256": "34daddd195625ed613a2c95cbb310ffd1e82a20e470bc2080ffb42f0abe835b3",
   "driver_sha256": "2be93aa7868957d6b370bb8e2f9311badc6670afb3dcee47d9deba0e6349cd19",
   "driver_key": "decb48720986a595",
   "target": "x86_64-pc-linux-gnu",
@@ -33,7 +33,7 @@
     "proofs/false/bounds-no-fault/word-below-zero.cinch": "1d65265d8d28b407ce6decbe86e204f29743ae00",
     "proofs/false/bounds-no-fault/word-read.cinch": "d9cc2a7e1b0a12bbba40c4b0090730bad43006a5",
     "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
-    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
+    "siphash/siphash.cinch": "1dcebd946d880c9117524a7f96d8db2fbfaa2187",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -59,7 +59,7 @@
     "proofs/false/terminates/pairs-no-step.cinch": "f4082b53f465650a012a19f2c6c004be1812700b",
     "proofs/false/terminates/step-back.cinch": "906b6d26d008716f31210ad065d2fc9a4402165e",
     "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
-    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
+    "siphash/siphash.cinch": "1dcebd946d880c9117524a7f96d8db2fbfaa2187",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -88,7 +88,7 @@
     "proofs/false/effects-ambient/raw-load.cinch": "8c00fc6a8942d65336fa2386b0312fa75e00a9af",
     "proofs/false/effects-ambient/raw-load/word.cinch": "cc796f3bb923a03641516e43c7c4305204ebdaa0",
     "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
-    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
+    "siphash/siphash.cinch": "1dcebd946d880c9117524a7f96d8db2fbfaa2187",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -115,7 +115,7 @@
     "proofs/false/effects-ambient/raw-load.cinch": "8c00fc6a8942d65336fa2386b0312fa75e00a9af",
     "proofs/false/effects-ambient/raw-load/word.cinch": "cc796f3bb923a03641516e43c7c4305204ebdaa0",
     "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
-    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
+    "siphash/siphash.cinch": "1dcebd946d880c9117524a7f96d8db2fbfaa2187",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {
@@ -140,7 +140,7 @@
     "proofs/false/effects-foreign/libc-compare.cinch": "51e65000fbdcc02a541f5f8d161b4a15117475e0",
     "proofs/false/effects-foreign/libc-compare/same.cinch": "10ace6af1069e8fdbe3169590f516f207f095718",
     "siphash/read.cinch": "c3723037ed69d72afaae4f31dc3d00de428b5549",
-    "siphash/siphash.cinch": "a496889771110192f352461aa6790b302fa412e9",
+    "siphash/siphash.cinch": "1dcebd946d880c9117524a7f96d8db2fbfaa2187",
     "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
    },
    "false": {

@@ -12,7 +12,7 @@ Working status, 2026-12-25. **Don't rely on it for security yet.**
 | | |
 | --- | --- |
 | Built | SipHash-2-4 and SipHash-1-3, tags of 64 and 128 bits, for a whole message or one in pieces, by Cinch's Stage 3 compiler |
-| Tested | All 9,064 tags compared with the authors' agree, the 13 checks of the test suite pass, and 64 calls from Rust and Python give the right answers |
+| Tested | All 10,380 tags compared with the authors' agree, the 18 checks of the test suite pass, and 64 calls from Rust and Python give the right answers |
 | Proved | For a message, key and tag of any length: every read and write stays inside its buffer, nothing can trap, and every loop stops. Not proved: that the tag is right |
 | Checked by hand | In the machine code of one program built for x86-64, no branch and no memory address depends on the key |
 | Not done | Speed is not measured |
@@ -70,11 +70,12 @@ verify128 key message tag         -- whether the tag is the message's
 
 All on programs built by Cinch's Stage 3 compiler at dd48b4847.
 
-- **Against the authors:** 9,064 tags, and every one agrees. They cover both numbers of rounds and both
-  tag sizes, for messages of 0 to 1,100 bytes, whole and in pieces. 128 of them are checked against the
-  authors' published vectors, which exist for SipHash-2-4 only. The rest, SipHash-1-3 included, are
-  checked against the authors' C code, built at the same number of rounds.
-- **The test suite:** 13 checks pass, built by either of Cinch's compilers. They include the worked
+- **Against the authors:** 10,380 tags, and every one agrees. They cover both numbers of rounds and both
+  tag sizes, for messages of 0 to 1,100 bytes, whole and in pieces, and for up to 200 numbers of one
+  to eight bytes. Some are read back as hex digits or through one 128-bit number. 384 of them are
+  checked against the authors' published vectors, which exist for SipHash-2-4 only and are 128. The
+  rest, SipHash-1-3 included, are checked against the authors' C code, built at the same number of rounds.
+- **The test suite:** 18 checks pass, built by either of Cinch's compilers. They include the worked
   example in the SipHash paper, keys of the wrong length, a 40-byte message cut into three pieces in
   every possible way, and the refusal of a tag with any one bit wrong.
 - **From Rust and Python:** 64 calls through the Rust and Python packages, each installed
@@ -120,16 +121,14 @@ Counted by function, against the Rust crate siphasher 1.0.6, and the Python pack
 
 | | of all functions | of the planned ones |
 |---|---|---|
-| Code | 45% (16 of 35) | 76% (16 of 21) |
-| Tests | 37% (13 of 35) | 61% (13 of 21) |
-| Proved in bounds | 37% (13 of 35) | 61% (13 of 21) |
-| Proved never to trap | 37% (13 of 35) | 61% (13 of 21) |
-| Proved to end | 37% (13 of 35) | 61% (13 of 21) |
+| Code | 60% (21 of 35) | 100% (21 of 21) |
+| Tests | 51% (18 of 35) | 85% (18 of 21) |
+| Proved in bounds | 51% (18 of 35) | 85% (18 of 21) |
+| Proved never to trap | 51% (18 of 35) | 85% (18 of 21) |
+| Proved to end | 51% (18 of 35) | 85% (18 of 21) |
 | Proved right | 0% (0 of 35) | 0% (0 of 21) |
 
-Code: we have it, for a program in Cinch; what Rust and Python can call is said elsewhere on this page. Tests: its answers were compared with the reference or an official test set. The three proofs of safety are counted apart: in bounds (every read and write by index stays inside its buffer), never to trap, and always to end. All three hold of 37% (13 of 35), which is the one figure the results page gives. Proved right: that it gives the right answer is proved. A function with no read by index, or nothing that can trap, is ticked only where a claim covers it, and a type or a constant has nothing to prove and is not. Computed from the committed list and results, never typed in.
-
-**Not written yet:** `sip::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize`, `sip128::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize`, `sip128::Hash128: from u128`, `sip128::Hash128: into u128`, `siphash24 (Python): hexdigest`.
+Code: we have it, for a program in Cinch; what Rust and Python can call is said elsewhere on this page. Tests: its answers were compared with the reference or an official test set. The three proofs of safety are counted apart: in bounds (every read and write by index stays inside its buffer), never to trap (running out of memory or stack is not counted as one), and always to end. All three hold of 51% (18 of 35), which is the one figure the results page gives. Proved right: that it gives the right answer is proved. A proof is of the port's own code: what that calls in the standard library is outside it, unless the claim says otherwise. A function with no read by index, or nothing that can trap, is ticked only where a claim covers it, and a type or a constant has nothing to prove and is not. Computed from the committed list and results, never typed in.
 
 **Left out on purpose:**
 
