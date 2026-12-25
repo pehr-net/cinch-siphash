@@ -14,6 +14,8 @@
   "bench",
   "cinch-siphash.cinch",
   "compare.cinch",
+  "competitors/Cargo.toml",
+  "competitors/src",
   "conformance",
   "conformance.cinch",
   "crates",
@@ -148,7 +150,7 @@
    ]
   },
   "compare": {
-   "help": "this library against siphasher (Rust) and siphash24 (Python) in one Stage 3 process through the routes; writes the record to PORT_OUT, brought back into bench/results/",
+   "help": "this library against siphasher (Rust) and siphash24 (Python) in one Stage 3 process through the routes; writes the record to PORT_OUT, brought back into bench/results/. Arguments: --launches N, --rounds N",
    "sandbox": "build",
    "script": "steps/compare.sh",
    "timing": true,
@@ -166,6 +168,17 @@
    "ship": [
     "project"
    ]
+  }
+ },
+ "benches": {
+  "compare": {
+   "subject": "64-bit tags of one message, one after another",
+   "cases": {
+    "2-4/1KiB": "SipHash-2-4 of 1 KiB, 6,400 times",
+    "2-4/64KiB": "SipHash-2-4 of 64 KiB, 100 times",
+    "1-3/1KiB": "SipHash-1-3 of 1 KiB, 6,400 times",
+    "1-3/64KiB": "SipHash-1-3 of 64 KiB, 100 times"
+   }
   }
  }
 }

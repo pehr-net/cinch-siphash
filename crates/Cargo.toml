@@ -20,9 +20,13 @@ crate-type = ["staticlib"]
 [dependencies]
 cinch-route = { path = "../project/route", features = ["python"] }
 cinch-route-macros = { path = "../project/route/macros" }
-# MIT OR Apache-2.0. The Rust competitor (upstream.json siphasher).
-siphasher = "=1.0.6"
+# Ours. The siphasher crate's loops and the clocks.
+siphash-competitors = { path = "../competitors" }
 
 # A panic must never unwind into Cinch.
 [profile.release]
 panic = "abort"
+# Cargo's fullest optimisation for a release, so the comparison sets Cinch's ThinLTO build against
+# the best build of the Rust side (cinch-ports' portbench/README.md, "Integrity").
+lto = "fat"
+codegen-units = 1
