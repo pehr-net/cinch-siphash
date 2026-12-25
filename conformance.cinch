@@ -91,7 +91,10 @@ put64 t = ioWrite (tag64-bytes t)
 put128: Tag128 -> [IO] Unit
 put128 t = ioWrite (tag128-bytes t)
 
-data Case = Authors | Whole | Pieces
+data Case
+  | Authors: Case
+  | Whole: Case
+  | Pieces: Case
 
 one64: Rounds -> Case -> Nat -> [IO] Unit
 one64 r c n = case c of

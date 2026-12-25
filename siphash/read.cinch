@@ -10,10 +10,10 @@ export last8, word-at, part-at, of-last, of-halves, of-three
 -- | The last position a whole word can be read at, or a negative number.
 last8: (b: Bytes) -> { l: I64 | l + 8 <= bytes/len-i64 b }
 last8 b =
-  let n = bytes/len-i64 b in
+  let n = bytes/len b in
   if 8 <= n then
-      let l = nat/from-i64 n - 8 in
-      nat/to-i64 l
+      let l = n - 8 in
+      if l <= 9223372036854775807 && l + 8 <= n then nat/to-i64 l else -8
     else -8
 
 -- | The word at i, or 0 where none is.

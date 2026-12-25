@@ -1,13 +1,13 @@
 -- | SipHash on words: the state, a round, and the absorbing of up to eight message bytes held
--- in one word. Nothing here touches memory, and nothing branches on the key or the state:
--- the branches are on how many bytes were given, which a caller's lengths decide.
+-- in one word. Nothing here touches memory, and in this source nothing branches on the key or the
+-- state: the branches are on how many bytes were given, which a caller's lengths decide.
 --
 -- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
 -- The incremental form is this port's own; the reference code hashes a whole message only.
 
 import data/machine (bit-and-u64, bit-or-u64, bit-xor-u64, rotate-left-u64, wrapping-add-u64, wrapping-shl-u64, wrapping-shr-u64, wrapping-sub-u64, wrapping-u64-to-u32)
 
-export State (..), start64, start128, round, compress1, compress2, Stream (..), begin, absorb1, absorb2, held-bits, joined, dropped, completes, last-word, close64, close128, xor-all
+export State (..), start64, start128, round, compress1, compress2, Stream (..), begin, absorb1, absorb2, held-bits, joined, dropped, completes, plus, tail-after, pick1, pick2, last-word, close64, close128, xor-all
 
 -- | The four words of SipHash's state.
 #[repr(C, value)]
@@ -98,21 +98,41 @@ dropped r w = wrapping-shr-u64 (wrapping-shr-u64 w 1) (wrapping-u64-to-u32 (wrap
 completes: U64 -> U64 -> Bool
 completes r k = le-u64 8 (wrapping-add-u64 (bit-and-u64 r 7) k)
 
+-- | The count after k more bytes.
+#[inline(always)]
+plus: U64 -> U64 -> U64
+plus r k = wrapping-add-u64 r k
+
+-- | The tail after w's k bytes: what they add to it, or what a completed word leaves over.
+#[inline(always)]
+tail-after: U64 -> U64 -> U64 -> U64 -> U64
+tail-after t r w k = if completes r k then dropped r w else joined t r w
+
+-- | The state after a word m, where the word is complete: SipHash-1-3.
+#[inline(always)]
+pick1: Bool -> State -> U64 -> State
+pick1 full st m = case full of
+  True -> compress1 st m
+  False -> st
+
+-- | The same for SipHash-2-4.
+#[inline(always)]
+pick2: Bool -> State -> U64 -> State
+pick2 full st m = case full of
+  True -> compress2 st m
+  False -> st
+
 -- | The next k message bytes, in the low end of w with zeros above: SipHash-1-3.
 #[inline(always)]
 absorb1: Stream -> U64 -> U64 -> Stream
 absorb1 s w k = case s of
-  Stream st t r -> case completes r k of
-    True -> Stream (compress1 st (joined t r w)) (dropped r w) (wrapping-add-u64 r k)
-    False -> Stream st (joined t r w) (wrapping-add-u64 r k)
+  Stream st t r -> Stream (pick1 (completes r k) st (joined t r w)) (tail-after t r w k) (plus r k)
 
 -- | The same for SipHash-2-4.
 #[inline(always)]
 absorb2: Stream -> U64 -> U64 -> Stream
 absorb2 s w k = case s of
-  Stream st t r -> case completes r k of
-    True -> Stream (compress2 st (joined t r w)) (dropped r w) (wrapping-add-u64 r k)
-    False -> Stream st (joined t r w) (wrapping-add-u64 r k)
+  Stream st t r -> Stream (pick2 (completes r k) st (joined t r w)) (tail-after t r w k) (plus r k)
 
 -- | The closing word: the bytes left over, and the count's low byte on top.
 #[inline(always)]

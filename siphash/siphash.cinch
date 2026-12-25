@@ -4,21 +4,44 @@
 -- One message whole: `hash64 Sip24 key message`, `hash128`. In pieces: `open64 Sip24 key`,
 -- `update64` once per piece, `tag64`; a Hasher is a value, so an earlier one can be carried on
 -- from again. A tag is one or two words; `tag64-bytes` and `tag128-bytes` give the authors'
--- byte order. Compare tags as words: `==` on them does not stop at the first difference.
+-- byte order, and `tag128-from-bytes` reads a tag that came in.
+--
+-- To check a message's tag, call `verify128`, or `same-tag128` for one made in pieces. Never
+-- compare a Tag128's two words with `&&`, nor a tag's bytes with a compare that stops early:
+-- the time taken then tells a sender when half the tag is right, and the halves can be guessed apart.
+--
+-- What to know before using it:
+-- a. SipHash-1-3 is for hash tables. For a tag that says who sent a message, use SipHash-2-4, which
+--    is all `verify64` and `verify128` take.
+-- b. A 64-bit tag is guessed once in 2^64 tries: enough for a table or a short-lived check. Use
+--    128 bits for messages.
+-- c. It is not a hash without a key: whoever knows the key can make messages with equal tags.
+-- d. The key is 16 bytes from a secure random source, not a password, and one key serves one
+--    purpose: SipHash-1-3 and SipHash-2-4 start from the same state, so they never share one.
+--    Prefer `key-from-bytes`; `key-from-words` takes little-endian words.
+-- e. `update` joins pieces without a mark between them: "ab" then "c" gives the tag of "a" then
+--    "bc". Where fields matter, put their lengths in the message.
+-- f. The time taken depends on the message's length and the lengths of its pieces. In this source
+--    it depends on nothing else; the compiled code has not been read for it.
+-- g. Keys are not wiped from memory.
 
 import data/bytes as bytes
-import data/machine (bit-and-i64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
+import data/machine (bit-and-i64, bit-or-u64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
 import siphash/read (last8, part-at, word-at)
 import siphash/words (State, Stream, absorb1, absorb2, begin, close128, close64, compress1, compress2, last-word, round, start128, start64, xor-all)
 
-export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes
+export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes, tag128-from-bytes
+export verify64, verify128, same-tag128
 export Hasher64, open64, update64, tag64, Hasher128, open128, update128, tag128
 
 -- | Rounds for each word and to close: 1 and 3, or 2 and 4.
-data Rounds = Sip13 | Sip24
+data Rounds
+  | Sip13: Rounds
+  | Sip24: Rounds
 
 -- | A key's 16 bytes as two little-endian words.
-data Key = Key: U64 -> U64 -> Key
+data Key
+  | Key: U64 -> U64 -> Key
 
 key-from-words: U64 -> U64 -> Key
 key-from-words k0 k1 = Key k0 k1
@@ -95,7 +118,8 @@ hash128 r k m = case k of Key k0 k1 -> finish128 r (add r (begin (start128 k0 k1
 -- In pieces ------------------------------------------------------------------------------------
 
 -- | A 64-bit tag's message so far.
-data Hasher64 = Hasher64: Rounds -> Stream -> Hasher64
+data Hasher64
+  | Hasher64: Rounds -> Stream -> Hasher64
 
 open64: Rounds -> Key -> Hasher64
 open64 r k = case k of Key k0 k1 -> Hasher64 r (begin (start64 k0 k1))
@@ -107,7 +131,8 @@ tag64: Hasher64 -> U64
 tag64 h = case h of Hasher64 r s -> finish64 r s
 
 -- | A 128-bit tag's message so far.
-data Hasher128 = Hasher128: Rounds -> Stream -> Hasher128
+data Hasher128
+  | Hasher128: Rounds -> Stream -> Hasher128
 
 open128: Rounds -> Key -> Hasher128
 open128 r k = case k of Key k0 k1 -> Hasher128 r (begin (start128 k0 k1))
@@ -127,3 +152,23 @@ tag64-bytes t = let b = bytes/new 8 in let _ = bytes/store-le64 b 0 t in b
 -- | The authors' sixteen.
 tag128-bytes: Tag128 -> Bytes
 tag128-bytes t = let b = bytes/new 16 in let _ = bytes/store-le64 b 0 t.first in let _ = bytes/store-le64 b 8 t.second in b
+
+-- | A tag from its sixteen bytes; None for any other length.
+tag128-from-bytes: Bytes -> Option Tag128
+tag128-from-bytes b =
+  let lim = last8 b in
+  if bytes/len-i64 b == 16 then Some (Tag128 (word-at b lim 0) (word-at b lim 8)) else None
+
+-- Checking a tag ---------------------------------------------------------------------------
+
+-- | Whether two tags are equal, with one test of both words together.
+same-tag128: Tag128 -> Tag128 -> Bool
+same-tag128 a b = bit-or-u64 (bit-xor-u64 a.first b.first) (bit-xor-u64 a.second b.second) == 0
+
+-- | Whether t is the message's SipHash-2-4 tag of 64 bits.
+verify64: Key -> Bytes -> U64 -> Bool
+verify64 k m t = hash64 Sip24 k m == t
+
+-- | Whether t is the message's SipHash-2-4 tag of 128 bits.
+verify128: Key -> Bytes -> Tag128 -> Bool
+verify128 k m t = same-tag128 (hash128 Sip24 k m) t
