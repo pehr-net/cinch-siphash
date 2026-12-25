@@ -1,0 +1,13 @@
+-- | False terminates: siphash/siphash.cinch's `pairs2` reading the same two words again.
+import data/bytes as bytes
+import data/machine (bit-xor-u64)
+import data/wide (wrapping-u128-to-u64)
+
+#[decreases(lim - i)]
+pairs: (b: Bytes) -> (lim: { l: I64 | l + 16 <= bytes/len-i64 b }) -> (i: I64) -> U64 -> U64
+pairs b lim i s =
+  if 0 <= i && i <= lim then pairs b lim i (bit-xor-u64 s (wrapping-u128-to-u64 (bytes/load-u128-at b i)))
+  else s
+
+main: [IO] Int
+main = if pairs (bytes/new 16) (-16) 0 0 == 0 then 0 else 1

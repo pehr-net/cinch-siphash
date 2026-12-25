@@ -39,7 +39,7 @@
    "false": "proofs/false/bounds-no-fault"
   },
   "crypto/terminates": {
-   "claim": "the two loops of siphash/siphash, over a message's whole words, stop on every input, by a measure the checker proves: what is left before the last position a word can start at. Nothing else in siphash/read, words and siphash calls itself",
+   "claim": "the six loops of siphash/siphash, over a message's whole words, stop on every input, by a measure the checker proves: what is left before the last position a word can start at. Nothing else in siphash/read, words and siphash calls itself",
    "check": "proofs/check.cinch",
    "proved": [
     "siphash/read.cinch",
