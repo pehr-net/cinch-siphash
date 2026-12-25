@@ -1,0 +1,45 @@
+-- | The calls whose machine code is read for a branch or an address that depends on the key or a
+-- tag (README, "What has been tested"; port.json, step "disasm"). Each is a function of its own,
+-- and its key is read from bytes at run time, so the compiler can't work the tag out beforehand.
+
+import data/bytes as bytes
+import siphash/siphash (Key, Rounds, Sip13, Sip24, Tag128, hash128, hash64, key-from-bytes, verify128, verify64)
+
+#[inline(never)]
+ct-hash64: Bytes -> Bytes -> U64
+ct-hash64 kb m = case key-from-bytes kb of
+  Some k -> hash64 Sip24 k m
+  None -> 0
+
+#[inline(never)]
+ct-hash13: Bytes -> Bytes -> U64
+ct-hash13 kb m = case key-from-bytes kb of
+  Some k -> hash64 Sip13 k m
+  None -> 0
+
+#[inline(never)]
+ct-hash128: Bytes -> Bytes -> Tag128
+ct-hash128 kb m = case key-from-bytes kb of
+  Some k -> hash128 Sip24 k m
+  None -> Tag128 0 0
+
+#[inline(never)]
+ct-verify64: Bytes -> Bytes -> U64 -> Bool
+ct-verify64 kb m t = case key-from-bytes kb of
+  Some k -> verify64 k m t
+  None -> False
+
+#[inline(never)]
+ct-verify128: Bytes -> Bytes -> Tag128 -> Bool
+ct-verify128 kb m t = case key-from-bytes kb of
+  Some k -> verify128 k m t
+  None -> False
+
+main: [IO] Int
+main =
+  let k = bytes/new 16 in
+  let m = bytes/new 43 in
+  let a = ct-hash64 k m in
+  let b = ct-hash13 k m in
+  let t = ct-hash128 k m in
+  if ct-verify64 k m a && ct-verify128 k m t && not (ct-verify64 k m b) then 0 else 1

@@ -4,8 +4,8 @@ SipHash, a short tag of a message made with a secret 16-byte key, from a library
 [Cinch](https://github.com/iand675/cinch) and called from Python or Rust as an ordinary package.
 The package carries the compiled library, so calling it needs no Cinch compiler.
 
-**This is early work: don't rely on it for security yet.** Its compiled code has not been checked for
-branches that depend on the key, and it has had no outside review.
+**This is early work: don't rely on it for security yet.** This package's compiled code has not been
+checked for branches that depend on the key, and it has had no outside review.
 
 ## Python
 

@@ -17,6 +17,7 @@
   "conformance",
   "conformance.cinch",
   "crates",
+  "ct.cinch",
   "docs/package-readme.md",
   "main.cinch",
   "package.toml",
@@ -60,6 +61,18 @@
    "help": "the port's tags judged by the authors' vectors and by their code at 2-4 and 1-3 rounds, on a Stage 3 build; argument: the optimisation level (2); reads PORT_SRC/siphash",
    "sandbox": "build",
    "script": "steps/conformance.sh"
+  },
+  "disasm": {
+   "help": "build an entry (ct.cinch) with Stage 3 at an optimisation level (2), run it once and disassemble it into scratch/disasm/",
+   "sandbox": "build",
+   "script": "steps/disasm.sh",
+   "bring_back": [
+    {
+     "from": "disasm.s",
+     "to": "scratch/disasm/disasm.s",
+     "as": "file"
+    }
+   ]
   },
   "lock": {
    "help": "bring back crates/Cargo.lock as the fetch step resolved it; writes crates/Cargo.lock",

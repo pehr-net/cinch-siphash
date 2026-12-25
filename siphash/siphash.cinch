@@ -22,7 +22,7 @@
 -- e. `update` joins pieces without a mark between them: "ab" then "c" gives the tag of "a" then
 --    "bc". Where fields matter, put their lengths in the message.
 -- f. The time taken depends on the message's length and the lengths of its pieces. In this source
---    it depends on nothing else; the compiled code has not been read for it.
+--    it depends on nothing else, and README says for which build the machine code was read.
 -- g. Keys are not wiped from memory.
 --
 -- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
