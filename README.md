@@ -121,10 +121,12 @@ Counted by function, against the Rust crate siphasher 1.0.6, and the Python pack
 |---|---|---|
 | Code | 45% (16 of 35) | 76% (16 of 21) |
 | Tests | 37% (13 of 35) | 61% (13 of 21) |
-| Proved safe | 37% (13 of 35) | 61% (13 of 21) |
+| Proved in bounds | 37% (13 of 35) | 61% (13 of 21) |
+| Proved never to trap | 37% (13 of 35) | 61% (13 of 21) |
+| Proved to end | 37% (13 of 35) | 61% (13 of 21) |
 | Proved right | 0% (0 of 35) | 0% (0 of 21) |
 
-Code: we have it, for a program in Cinch; what Rust and Python can call is said elsewhere on this page. Tests: its answers were compared with the reference or an official test set. Proved safe: at least one of staying in bounds, never trapping and always ending is proved of it. Proved right: that it gives the right answer is proved. A type or a constant has nothing to prove, and is not ticked. Computed from the committed list and results, never typed in.
+Code: we have it, for a program in Cinch; what Rust and Python can call is said elsewhere on this page. Tests: its answers were compared with the reference or an official test set. The three proofs of safety are counted apart: in bounds (every read and write by index stays inside its buffer), never to trap, and always to end. All three hold of 37% (13 of 35), which is the one figure the results page gives. Proved right: that it gives the right answer is proved. A function with no read by index, or nothing that can trap, is ticked only where a claim covers it, and a type or a constant has nothing to prove and is not. Computed from the committed list and results, never typed in.
 
 **Not written yet:** `sip::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize`, `sip128::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize`, `sip128::Hash128: from u128`, `sip128::Hash128: into u128`, `siphash24 (Python): hexdigest`.
 
