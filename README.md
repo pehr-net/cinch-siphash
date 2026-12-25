@@ -110,7 +110,7 @@ trusts the lengths given with them. They say nothing of whether a tag is right; 
 - b. **Independence from the key in the packages.** The library inside the Rust and Python packages is
   built separately, and its machine code has not been read.
 - c. **Speed.** Not measured. The comparison with the Rust crate `siphasher` and the Python package
-  `siphash24` is written and has not run.
+  `siphash24` is written, and has no reviewed run yet.
 
 ## Feature coverage
 
