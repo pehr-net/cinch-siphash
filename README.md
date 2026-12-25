@@ -12,7 +12,7 @@ Working status, 2026-12-25. **Don't rely on it for security yet.**
 | | |
 | --- | --- |
 | Built | SipHash-2-4 and SipHash-1-3, tags of 64 and 128 bits, for a whole message or one in pieces, by Cinch's Stage 3 compiler |
-| Tested | All 9,064 tags compared with the authors' agree, the 13 checks of the test suite pass, and 58 calls from Rust and Python give the right answers |
+| Tested | All 9,064 tags compared with the authors' agree, the 13 checks of the test suite pass, and 64 calls from Rust and Python give the right answers |
 | Proved | For a message, key and tag of any length: every read and write stays inside its buffer, nothing can trap, and every loop stops. Not proved: that the tag is right |
 | Checked by hand | In the machine code of one program built for x86-64, no branch and no memory address depends on the key |
 | Not done | The seed compiler refuses this version; speed is not measured |
@@ -76,7 +76,7 @@ All on programs built by Cinch's Stage 3 compiler at dd48b4847.
 - **The test suite:** 13 checks pass. They include the worked example in the SipHash paper, keys of the
   wrong length, a 40-byte message cut into three pieces in every possible way, and the refusal of a tag
   with any one bit wrong.
-- **From Rust and Python:** 58 calls through the Rust and Python packages, each installed
+- **From Rust and Python:** 64 calls through the Rust and Python packages, each installed
   offline as a user would, give the right answer or the right refusal, the same from both, and nothing
   leaked. The packages are not published.
 - **Independence from the key:** the machine code of `ct.cinch`, built for x86-64 at optimisation
