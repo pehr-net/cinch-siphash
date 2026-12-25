@@ -5,7 +5,7 @@ import data/bytes as bytes
 import data/machine (bit-or-u64, u32-to-u64, u8-to-u64, wrapping-add-i64, wrapping-i64-to-u32, wrapping-shl-u32, wrapping-shl-u64, wrapping-shr-i64, wrapping-shr-u32, wrapping-shr-u64, wrapping-sub-i64, wrapping-sub-u32)
 import data/nat as nat
 
-export last8, word-at, part-at, of-last, of-halves, of-three
+export last8, last16, word-at, part-at, of-last, of-halves, of-three
 
 -- | The last position a whole word can be read at, or a negative number.
 last8: (b: Bytes) -> { l: I64 | l + 8 <= bytes/len-i64 b }
@@ -15,6 +15,15 @@ last8 b =
       let l = n - 8 in
       if l <= 9223372036854775807 && l + 8 <= n then nat/to-i64 l else -8
     else -8
+
+-- | The same for two words together.
+last16: (b: Bytes) -> { l: I64 | l + 16 <= bytes/len-i64 b }
+last16 b =
+  let n = bytes/len b in
+  if 16 <= n then
+      let l = n - 16 in
+      if l <= 9223372036854775807 && l + 16 <= n then nat/to-i64 l else -16
+    else -16
 
 -- | The word at i, or 0 where none is.
 #[inline(always)]

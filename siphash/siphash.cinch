@@ -29,7 +29,8 @@
 
 import data/bytes as bytes
 import data/machine (bit-and-i64, bit-and-u64, bit-or-u64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
-import siphash/read (last8, part-at, word-at)
+import data/wide (wrapping-shr-u128, wrapping-u128-to-u64)
+import siphash/read (last16, last8, part-at, word-at)
 import siphash/words (State, Stream, absorb1, absorb2, begin, close128, close64, compress1, compress2, last-word, plus, round, start128, start64, xor-all)
 
 export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes, tag64-from-bytes, tag128-from-bytes
@@ -89,6 +90,24 @@ whole2 b lim i st =
   if 0 <= i && i <= lim then whole2 b lim (wrapping-add-i64 i 8) (compress2 st (bytes/load-le64-at b i))
   else st
 
+-- Two words at a step, then the last one if their number is odd: each step costs one load.
+
+#[decreases(lim16 - i)]
+pairs1: (b: Bytes) -> (lim16: { l: I64 | l + 16 <= bytes/len-i64 b }) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
+pairs1 b lim16 lim i st =
+  if 0 <= i && i <= lim16 then
+    let v = bytes/load-u128-at b i in
+    pairs1 b lim16 lim (wrapping-add-i64 i 16) (compress1 (compress1 st (wrapping-u128-to-u64 v)) (wrapping-u128-to-u64 (wrapping-shr-u128 v 64)))
+  else whole1 b lim i st
+
+#[decreases(lim16 - i)]
+pairs2: (b: Bytes) -> (lim16: { l: I64 | l + 16 <= bytes/len-i64 b }) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
+pairs2 b lim16 lim i st =
+  if 0 <= i && i <= lim16 then
+    let v = bytes/load-u128-at b i in
+    pairs2 b lim16 lim (wrapping-add-i64 i 16) (compress2 (compress2 st (wrapping-u128-to-u64 v)) (wrapping-u128-to-u64 (wrapping-shr-u128 v 64)))
+  else whole2 b lim i st
+
 -- | All of b into s: its whole words, then what is left as one more.
 add: Rounds -> Stream -> Bytes -> Stream
 add r s b =
@@ -100,10 +119,10 @@ add r s b =
   let c = plus s.count (wrapping-i64-to-u64 (wrapping-sub-i64 n k)) in
   case r of
     Sip13 ->
-      if even then absorb1 (Stream (whole1 b lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
+      if even then absorb1 (Stream (pairs1 b (last16 b) lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
       else absorb1 (words1 b lim 0 s) w (wrapping-i64-to-u64 k)
     Sip24 ->
-      if even then absorb2 (Stream (whole2 b lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
+      if even then absorb2 (Stream (pairs2 b (last16 b) lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
       else absorb2 (words2 b lim 0 s) w (wrapping-i64-to-u64 k)
 
 -- | The last word in, before the closing rounds.
