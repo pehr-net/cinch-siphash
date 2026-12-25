@@ -29,8 +29,9 @@
 
 import data/bytes as bytes
 import data/machine (bit-and-i64, bit-and-u64, bit-or-u64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
+import data/nat as nat
 import data/wide (wrapping-shr-u128, wrapping-u128-to-u64)
-import siphash/read (last16, last8, part-at, word-at)
+import siphash/read (part-at, word-at)
 import siphash/words (State, Stream, absorb1, absorb2, begin, close128, close64, compress1, compress2, last-word, plus, round, start128, start64, xor-all)
 
 export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes, tag64-from-bytes, tag128-from-bytes
@@ -52,8 +53,7 @@ key-from-words k0 k1 = Key k0 k1
 -- | A key from its bytes; None unless there are exactly 16.
 key-from-bytes: Bytes -> Option Key
 key-from-bytes b =
-  let lim = last8 b in
-  if bytes/len-i64 b == 16 then Some (Key (word-at b lim 0) (word-at b lim 8)) else None
+  if bytes/len-i64 b == 16 then Some (Key (word-at b 0) (word-at b 8)) else None
 
 -- | A 128-bit tag: its first eight bytes and its last, each a little-endian word.
 data Tag128 = {
@@ -63,67 +63,114 @@ data Tag128 = {
 
 -- Whole words -----------------------------------------------------------------------------
 
+-- A loop's limit is the last position a load can start at, l, and the same number as a machine word, lim.
+
 -- | Every whole word of b from i, into s.
 #[decreases(lim - i)]
-words1: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> Stream -> Stream
-words1 b lim i s =
-  if 0 <= i && i <= lim then words1 b lim (wrapping-add-i64 i 8) (absorb1 s (bytes/load-le64-at b i) 8)
+words1: (l + 8 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> Stream -> Stream
+words1 b l lim i s =
+  if 0 <= i && i <= lim then words1 b l lim (wrapping-add-i64 i 8) (absorb1 s (bytes/load-le64-at b i) 8)
   else s
 
 #[decreases(lim - i)]
-words2: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> Stream -> Stream
-words2 b lim i s =
-  if 0 <= i && i <= lim then words2 b lim (wrapping-add-i64 i 8) (absorb2 s (bytes/load-le64-at b i) 8)
+words2: (l + 8 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> Stream -> Stream
+words2 b l lim i s =
+  if 0 <= i && i <= lim then words2 b l lim (wrapping-add-i64 i 8) (absorb2 s (bytes/load-le64-at b i) 8)
   else s
 
 -- The same where the stream holds no bytes over, so that each word of b is a word of the message.
 
 #[decreases(lim - i)]
-whole1: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
-whole1 b lim i st =
-  if 0 <= i && i <= lim then whole1 b lim (wrapping-add-i64 i 8) (compress1 st (bytes/load-le64-at b i))
+whole1: (l + 8 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> State -> State
+whole1 b l lim i st =
+  if 0 <= i && i <= lim then whole1 b l lim (wrapping-add-i64 i 8) (compress1 st (bytes/load-le64-at b i))
   else st
 
 #[decreases(lim - i)]
-whole2: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
-whole2 b lim i st =
-  if 0 <= i && i <= lim then whole2 b lim (wrapping-add-i64 i 8) (compress2 st (bytes/load-le64-at b i))
+whole2: (l + 8 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> State -> State
+whole2 b l lim i st =
+  if 0 <= i && i <= lim then whole2 b l lim (wrapping-add-i64 i 8) (compress2 st (bytes/load-le64-at b i))
   else st
 
 -- Two words at a step, then the last one if their number is odd: each step costs one load.
 
 #[decreases(lim16 - i)]
-pairs1: (b: Bytes) -> (lim16: { l: I64 | l + 16 <= bytes/len-i64 b }) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
-pairs1 b lim16 lim i st =
+pairs1: (l16 + 16 <= bytes/len b, l + 8 <= bytes/len b) => (b: Bytes) -> (l16: Nat) -> (lim16: { r: I64 | r == l16 && r <= 9223372036854775791 }) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> State -> State
+pairs1 b l16 lim16 l lim i st =
   if 0 <= i && i <= lim16 then
     let v = bytes/load-u128-at b i in
-    pairs1 b lim16 lim (wrapping-add-i64 i 16) (compress1 (compress1 st (wrapping-u128-to-u64 v)) (wrapping-u128-to-u64 (wrapping-shr-u128 v 64)))
-  else whole1 b lim i st
+    pairs1 b l16 lim16 l lim (wrapping-add-i64 i 16) (compress1 (compress1 st (wrapping-u128-to-u64 v)) (wrapping-u128-to-u64 (wrapping-shr-u128 v 64)))
+  else whole1 b l lim i st
 
 #[decreases(lim16 - i)]
-pairs2: (b: Bytes) -> (lim16: { l: I64 | l + 16 <= bytes/len-i64 b }) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
-pairs2 b lim16 lim i st =
+pairs2: (l16 + 16 <= bytes/len b, l + 8 <= bytes/len b) => (b: Bytes) -> (l16: Nat) -> (lim16: { r: I64 | r == l16 && r <= 9223372036854775791 }) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> State -> State
+pairs2 b l16 lim16 l lim i st =
   if 0 <= i && i <= lim16 then
     let v = bytes/load-u128-at b i in
-    pairs2 b lim16 lim (wrapping-add-i64 i 16) (compress2 (compress2 st (wrapping-u128-to-u64 v)) (wrapping-u128-to-u64 (wrapping-shr-u128 v 64)))
-  else whole2 b lim i st
+    pairs2 b l16 lim16 l lim (wrapping-add-i64 i 16) (compress2 (compress2 st (wrapping-u128-to-u64 v)) (wrapping-u128-to-u64 (wrapping-shr-u128 v 64)))
+  else whole2 b l lim i st
+
+-- Every whole word of b, into a state or a stream. A length is a machine word, so the tests against the largest one hold.
+
+state1: Bytes -> State -> State
+state1 b st =
+  let n = bytes/len b in
+  if 8 <= n then
+    let l = n - 8 in
+    if l <= 9223372036854775799 && l + 8 <= n then
+      if 16 <= n then
+        let l16 = n - 16 in
+        if l16 <= 9223372036854775791 && l16 + 16 <= n then pairs1 b l16 (nat/to-i64 l16) l (nat/to-i64 l) 0 st
+        else st
+      else whole1 b l (nat/to-i64 l) 0 st
+    else st
+  else st
+
+stream1: Bytes -> Stream -> Stream
+stream1 b s =
+  let n = bytes/len b in
+  if 8 <= n then
+    let l = n - 8 in
+    if l <= 9223372036854775799 && l + 8 <= n then words1 b l (nat/to-i64 l) 0 s else s
+  else s
+
+state2: Bytes -> State -> State
+state2 b st =
+  let n = bytes/len b in
+  if 8 <= n then
+    let l = n - 8 in
+    if l <= 9223372036854775799 && l + 8 <= n then
+      if 16 <= n then
+        let l16 = n - 16 in
+        if l16 <= 9223372036854775791 && l16 + 16 <= n then pairs2 b l16 (nat/to-i64 l16) l (nat/to-i64 l) 0 st
+        else st
+      else whole2 b l (nat/to-i64 l) 0 st
+    else st
+  else st
+
+stream2: Bytes -> Stream -> Stream
+stream2 b s =
+  let n = bytes/len b in
+  if 8 <= n then
+    let l = n - 8 in
+    if l <= 9223372036854775799 && l + 8 <= n then words2 b l (nat/to-i64 l) 0 s else s
+  else s
 
 -- | All of b into s: its whole words, then what is left as one more.
 add: Rounds -> Stream -> Bytes -> Stream
 add r s b =
-  let lim = last8 b in
   let n = bytes/len-i64 b in
   let k = bit-and-i64 n 7 in
-  let w = part-at b lim (wrapping-sub-i64 n k) k in
+  let w = part-at b (wrapping-sub-i64 n k) k in
   let even = bit-and-u64 s.count 7 == 0 in
   let c = plus s.count (wrapping-i64-to-u64 (wrapping-sub-i64 n k)) in
   case r of
     Sip13 ->
-      if even then absorb1 (Stream (pairs1 b (last16 b) lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
-      else absorb1 (words1 b lim 0 s) w (wrapping-i64-to-u64 k)
+      if even then absorb1 (Stream (state1 b s.state) 0 c) w (wrapping-i64-to-u64 k)
+      else absorb1 (stream1 b s) w (wrapping-i64-to-u64 k)
     Sip24 ->
-      if even then absorb2 (Stream (pairs2 b (last16 b) lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
-      else absorb2 (words2 b lim 0 s) w (wrapping-i64-to-u64 k)
+      if even then absorb2 (Stream (state2 b s.state) 0 c) w (wrapping-i64-to-u64 k)
+      else absorb2 (stream2 b s) w (wrapping-i64-to-u64 k)
 
 -- | The last word in, before the closing rounds.
 #[inline(always)]
@@ -197,14 +244,12 @@ tag128-bytes t = let b = bytes/new 16 in let _ = bytes/store-le64 b 0 t.first in
 -- | A tag from its eight bytes; None for any other length.
 tag64-from-bytes: Bytes -> Option U64
 tag64-from-bytes b =
-  let lim = last8 b in
-  if bytes/len-i64 b == 8 then Some (word-at b lim 0) else None
+  if bytes/len-i64 b == 8 then Some (word-at b 0) else None
 
 -- | A tag from its sixteen bytes; None for any other length.
 tag128-from-bytes: Bytes -> Option Tag128
 tag128-from-bytes b =
-  let lim = last8 b in
-  if bytes/len-i64 b == 16 then Some (Tag128 (word-at b lim 0) (word-at b lim 8)) else None
+  if bytes/len-i64 b == 16 then Some (Tag128 (word-at b 0) (word-at b 8)) else None
 
 -- Checking a tag ---------------------------------------------------------------------------
 

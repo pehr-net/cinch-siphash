@@ -15,7 +15,7 @@ Working status, 2026-12-25. **Don't rely on it for security yet.**
 | Tested | All 9,064 tags compared with the authors' agree, the 13 checks of the test suite pass, and 64 calls from Rust and Python give the right answers |
 | Proved | For a message, key and tag of any length: every read and write stays inside its buffer, nothing can trap, and every loop stops. Not proved: that the tag is right |
 | Checked by hand | In the machine code of one program built for x86-64, no branch and no memory address depends on the key |
-| Not done | The seed compiler refuses this version; speed is not measured |
+| Not done | Speed is not measured |
 
 No fault that gives a wrong tag is known. "What has been tested" and "Not done yet" below say more.
 
@@ -105,15 +105,11 @@ trusts the lengths given with them. They say nothing of whether a tag is right; 
 
 ## Not done yet
 
-- a. **The seed compiler.** Cinch's other compiler, written in Rust, refuses this version, at dd48b4847 and
-  at 434950609 as published. It doesn't find that a load is in bounds in `siphash/read.cinch`, line 22
-  ("needs `Dec` evidence or a branch fact at this use"), which Stage 3 does. A repair is written and not
-  yet run.
-- b. **Proofs of the tag itself.** The next aim is that a message in pieces gives the tag of the whole.
+- a. **Proofs of the tag itself.** The next aim is that a message in pieces gives the tag of the whole.
   That is tested, not proved.
-- c. **Independence from the key in the packages.** The library inside the Rust and Python packages is
+- b. **Independence from the key in the packages.** The library inside the Rust and Python packages is
   built separately, and its machine code has not been read.
-- d. **Speed.** Not measured. The comparison with the Rust crate `siphasher` and the Python package
+- c. **Speed.** Not measured. The comparison with the Rust crate `siphasher` and the Python package
   `siphash24` is written and has not run.
 
 ## Working here

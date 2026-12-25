@@ -1,11 +1,12 @@
--- | False terminates: siphash/siphash.cinch's `words2` reading the same word for ever.
+-- | False terminates: siphash/siphash.cinch's `words2` reading the same word again.
 import data/bytes as bytes
+import data/machine (bit-xor-u64)
 
 #[decreases(lim - i)]
-words: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> U64 -> U64
-words b lim i s =
-  if 0 <= i && i <= lim then words b lim i (wrapping-add-u64 s (bytes/load-le64-at b i))
+words: (l + 8 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> U64 -> U64
+words b l lim i s =
+  if 0 <= i && i <= lim then words b l lim i (bit-xor-u64 s (bytes/load-le64-at b i))
   else s
 
 main: [IO] Int
-main = if words (bytes/new 16) (-8) 0 0 == 0 then 0 else 1
+main = if words (bytes/new 16) 0 0 8 0 == 0 then 0 else 1

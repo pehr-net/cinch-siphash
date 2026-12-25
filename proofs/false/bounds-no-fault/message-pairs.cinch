@@ -5,10 +5,10 @@ import data/machine (bit-xor-u64, wrapping-add-i64)
 import data/wide (wrapping-u128-to-u64)
 
 #[decreases(lim - i)]
-pairs: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> U64 -> U64
-pairs b lim i s =
-  if 0 <= i && i <= lim then pairs b lim (wrapping-add-i64 i 16) (bit-xor-u64 s (wrapping-u128-to-u64 (bytes/load-u128-at b i)))
+pairs: (l + 8 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> U64 -> U64
+pairs b l lim i s =
+  if 0 <= i && i <= lim then pairs b l lim (wrapping-add-i64 i 16) (bit-xor-u64 s (wrapping-u128-to-u64 (bytes/load-u128-at b i)))
   else s
 
 main: [IO] Int
-main = if pairs (bytes/new 16) 0 0 0 == 0 then 0 else 1
+main = if pairs (bytes/new 16) 0 0 0 0 == 0 then 0 else 1

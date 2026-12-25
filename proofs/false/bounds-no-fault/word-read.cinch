@@ -2,8 +2,10 @@
 -- against the last position a word can start at.
 import data/bytes as bytes
 
-word-at: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> I64 -> U64
-word-at b lim i = if 0 <= i then bytes/load-le64-at b i else 0
+word-at: Bytes -> I64 -> U64
+word-at b i =
+  let n = bytes/len-i64 b in
+  if 0 <= i && 8 <= n then bytes/load-le64-at b i else 0
 
 main: [IO] Int
-main = if word-at (bytes/new 16) 8 0 == 0 then 0 else 1
+main = if word-at (bytes/new 16) 0 == 0 then 0 else 1

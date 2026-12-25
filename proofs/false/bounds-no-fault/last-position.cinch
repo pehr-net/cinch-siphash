@@ -1,15 +1,12 @@
--- | False bounds: siphash/read.cinch's `last8` one byte too far, so that the last word read ends
--- one byte past the message.
+-- | False bounds: siphash/read.cinch's `word-at` with a last position one byte too far, so that the
+-- last word read ends one byte past the bytes.
 import data/bytes as bytes
 import data/nat as nat
 
-last8: (b: Bytes) -> { l: I64 | l + 8 <= bytes/len-i64 b }
-last8 b =
-  let n = bytes/len b in
-  if 8 <= n then
-      let l = n - 7 in
-      if l <= 9223372036854775807 && l + 7 <= n then nat/to-i64 l else -8
-    else -8
+word-at: Bytes -> I64 -> U64
+word-at b i =
+  let n = bytes/len-i64 b in
+  if 0 <= i && 8 <= n && nat/from-i64 i <= nat/from-i64 n - 7 then bytes/load-le64-at b i else 0
 
 main: [IO] Int
-main = if last8 (bytes/new 16) == 9 then 0 else 1
+main = if word-at (bytes/new 16) 0 == 0 then 0 else 1

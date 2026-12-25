@@ -1,13 +1,13 @@
--- | False bounds: siphash/siphash.cinch's `words2` (a message's whole words) going on while the
--- word's first byte is inside the message, not its last.
+-- | False bounds: siphash/siphash.cinch's `words2` (a message's whole words) with a limit one byte
+-- too far, so that the last word read ends one byte past the message.
 import data/bytes as bytes
-import data/machine (wrapping-add-i64)
+import data/machine (bit-xor-u64, wrapping-add-i64)
 
 #[decreases(lim - i)]
-words: (b: Bytes) -> (lim: { l: I64 | l < bytes/len-i64 b }) -> (i: I64) -> U64 -> U64
-words b lim i s =
-  if 0 <= i && i <= lim then words b lim (wrapping-add-i64 i 8) (bit-xor-u64 s (bytes/load-le64-at b i))
+words: (l + 7 <= bytes/len b) => (b: Bytes) -> (l: Nat) -> (lim: { r: I64 | r == l && r <= 9223372036854775799 }) -> (i: I64) -> U64 -> U64
+words b l lim i s =
+  if 0 <= i && i <= lim then words b l lim (wrapping-add-i64 i 8) (bit-xor-u64 s (bytes/load-le64-at b i))
   else s
 
 main: [IO] Int
-main = if words (bytes/new 16) 0 0 0 == 0 then 0 else 1
+main = if words (bytes/new 16) 0 0 0 0 == 0 then 0 else 1
