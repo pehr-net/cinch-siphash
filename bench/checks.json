@@ -1,0 +1,10 @@
+{
+ "*": {
+  "cinch-siphash": {"checks": [],
+   "read": "siphash/siphash.cinch at 33a84aa, hash64 and key-from-words, for which every key and message is valid; its reads are proved in bounds"},
+  "siphasher-rs": {"checks": [],
+   "read": "siphasher 1.0.6, src/sip.rs, new_with_keys and hash, called on bytes by competitors/src/lib.rs"},
+  "siphash24-py": {"checks": ["key length", "memory layout of the key and the message"],
+   "read": "siphash24 1.9, siphash24.pyx.in, __init__"}
+ }
+}

@@ -142,6 +142,14 @@ Each round is a faint dot and each median a large one with its 95% interval; the
 | SipHash-1-3 of 64 KiB, 100 times (1-3/64KiB) | 1.29 | 1.11 | 1.17 | 1.36 | ≈ 0.957 |
 
 Every difference is significant at p < 0.05 (Wilcoxon's signed-rank test on the paired ratios, and the 95% interval lies beyond 1 by more than 5%, the spread between separate runs) except those marked ≈.
+
+Not like for like: in 1-3/1KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not; in 1-3/64KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not; in 2-4/1KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not; in 2-4/64KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not.
+
+What each checks of its input:
+
+- every case, cinch-siphash: nothing (read in the source, siphash/siphash.cinch at 33a84aa, hash64 and key-from-words, for which every key and message is valid; its reads are proved in bounds)
+- every case, siphasher-rs: nothing (read in the source, siphasher 1.0.6, src/sip.rs, new_with_keys and hash, called on bytes by competitors/src/lib.rs)
+- every case, siphash24-py: key length, memory layout of the key and the message (read in the source, siphash24 1.9, siphash24.pyx.in, __init__)
 <!-- portbench:end -->
 
 ## Feature coverage
