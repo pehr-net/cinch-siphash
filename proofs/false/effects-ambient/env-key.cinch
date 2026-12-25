@@ -1,0 +1,10 @@
+-- | False purity and false capability use: a tag whose rounds come from the environment
+-- (env-key/tag.cinch). The effects keys are read from that module's interface.
+import data/bytes as bytes
+import proofs/false/effects-ambient/env-key/tag as env-key
+import siphash/siphash (key-from-words)
+
+main: [IO] Int
+main = do
+  _ <- env-key/tag (key-from-words 1 2) (bytes/new 0)
+  0

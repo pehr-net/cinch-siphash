@@ -1,0 +1,6 @@
+-- | False purity: a word read by address behind a pure type (raw-load/word.cinch), which no
+-- signature shows and the claim's `trusts` does not name.
+import proofs/false/effects-ambient/raw-load/word as word
+
+main: [IO] Int
+main = if word/word-past 0 == 0 then 0 else 1

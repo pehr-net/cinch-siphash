@@ -1,0 +1,12 @@
+-- | False bounds: siphash/read.cinch's `half-at` (four bytes of a message of 4 to 7) with its
+-- bound one byte too loose.
+import data/bytes as bytes
+import data/nat as nat
+
+half-at: Bytes -> I64 -> U32
+half-at b i =
+  let n = bytes/len-i64 b in
+  if 0 <= i && 3 <= n && nat/from-i64 i <= nat/from-i64 n - 3 then bytes/load-le32-at b i else 0
+
+main: [IO] Int
+main = if half-at (bytes/new 8) 0 == 0 then 0 else 1

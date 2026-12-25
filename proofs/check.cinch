@@ -1,0 +1,10 @@
+-- | The check of the claims about bounds, faults and loops (port.json, "proofs"). Building it with
+-- Stage 3 checks siphash/read, siphash/words and siphash/siphash whole: the bound of every load and
+-- store, the evidence of every partial operation, and the measure of every loop. Run, it gives the
+-- authors' first tag.
+
+import data/bytes as bytes
+import siphash/siphash (Rounds, Sip24, hash64, key-from-words)
+
+main: [IO] Int
+main = if hash64 Sip24 (key-from-words 0x0706050403020100 0x0f0e0d0c0b0a0908) (bytes/new 0) == 0x726fdb47dd0e0e31 then 0 else 1

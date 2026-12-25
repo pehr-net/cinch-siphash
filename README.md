@@ -13,7 +13,7 @@ Working status, 2026-12-25. **Don't rely on it for security yet.**
 | --- | --- |
 | Built | SipHash-2-4 and SipHash-1-3, tags of 64 and 128 bits, for a whole message or one in pieces, by Cinch's Stage 3 compiler |
 | Tested | All 9,064 tags compared with the authors' agree, the 13 checks of the test suite pass, and 58 calls from Rust and Python give the right answers |
-| Proved | Nothing yet |
+| Proved | For a message, key and tag of any length: every read and write stays inside its buffer, nothing can trap, and every loop stops. Not proved: that the tag is right |
 | Checked by hand | In the machine code of one program built for x86-64, no branch and no memory address depends on the key |
 | Not done | The seed compiler refuses this version; speed is not measured |
 
@@ -85,12 +85,30 @@ All on programs built by Cinch's Stage 3 compiler at dd48b4847.
   compared with one test of both halves. This holds for that program and that compiler only: another
   version can compile the same source differently, and the time taken was not measured.
 
+## What has been proved
+
+Cinch's compiler checks the first two when it builds the library, and refuses a library for which they
+fail. The third is read from the types the compiler found and from the source.
+[port.json](port.json) states each claim in full, and [proofs/result.json](proofs/result.json) records
+the last check.
+
+- **Memory:** every byte read or written lies inside the message, key or tag it belongs to, whatever
+  their lengths. No input can make the library trap. Running out of memory is outside the claim.
+- **Loops:** every loop stops.
+- **No side effects:** the library does no input or output and calls no C function of its own.
+
+For each claim there are small programs with the claim made false, such as a read allowed one byte too
+far. There are 12, and the check refuses every one ([proofs/false](proofs/false)).
+
+These claims cover `siphash/`, not `cinch-siphash.cinch`, which takes addresses from Rust and Python and
+trusts the lengths given with them. They say nothing of whether a tag is right; that is tested.
+
 ## Not done yet
 
 - a. **The seed compiler.** Cinch's other compiler, written in Rust, refuses this version. A repair is
   written and not yet run.
-- b. **Proofs.** None is claimed. The aim is to prove that every read stays inside its buffer, that
-  every loop ends, and that a message in pieces gives the tag of the whole.
+- b. **Proofs of the tag itself.** The next aim is that a message in pieces gives the tag of the whole.
+  That is tested, not proved.
 - c. **Independence from the key in the packages.** The library inside the Rust and Python packages is
   built separately, and its machine code has not been read.
 - d. **Speed.** Not measured. The comparison with the Rust crate `siphasher` and the Python package

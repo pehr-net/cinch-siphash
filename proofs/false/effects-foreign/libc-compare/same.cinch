@@ -1,0 +1,8 @@
+-- | A comparison of tags that calls the C library's bcmp, which stops early and which the
+-- claim's `foreign` list, empty, does not name.
+export same
+
+foreign import ccall "bcmp" c-bcmp: I64 -> I64 -> I64 -> [IO] I64
+
+same: I64 -> I64 -> I64 -> [IO] I64
+same a b n = c-bcmp a b n

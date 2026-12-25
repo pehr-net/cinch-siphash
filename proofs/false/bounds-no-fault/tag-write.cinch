@@ -1,0 +1,9 @@
+-- | False bounds: siphash/siphash.cinch's `tag128-bytes` with the second word stored one byte
+-- too far into the 16.
+import data/bytes as bytes
+
+tag-bytes: U64 -> U64 -> Bytes
+tag-bytes a z = let b = bytes/new 16 in let _ = bytes/store-le64 b 0 a in let _ = bytes/store-le64 b 9 z in b
+
+main: [IO] Int
+main = if bytes/len-i64 (tag-bytes 1 2) == 16 then 0 else 1

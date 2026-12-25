@@ -1,0 +1,9 @@
+-- | False bounds: siphash/read.cinch's `word-at` without the test that the position is not
+-- negative, which a message under 8 bytes gives.
+import data/bytes as bytes
+
+word-at: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> I64 -> U64
+word-at b lim i = if i <= lim then bytes/load-le64-at b i else 0
+
+main: [IO] Int
+main = if word-at (bytes/new 16) 8 0 == 0 then 0 else 1

@@ -1,0 +1,7 @@
+-- | False foreign list: tags compared by libc's bcmp (libc-compare/same.cinch) under a claim
+-- that the library calls no C symbol.
+import proofs/false/effects-foreign/libc-compare/same as compare
+
+main: [IO] Int
+main = case compare/same 0 0 0 of
+  _ -> 0

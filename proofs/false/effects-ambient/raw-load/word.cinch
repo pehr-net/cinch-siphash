@@ -1,0 +1,12 @@
+-- | A message word loaded from an address, by a `prim` of its own.
+export word-past
+
+prim raw-word: I64 -> I64
+  unsafe llvm {
+    %p = inttoptr i64 %0 to ptr
+    %r = load i64, ptr %p, align 1
+    ret i64 %r
+  }
+
+word-past: I64 -> I64
+word-past a = if a < 1 then 0 else raw-word a

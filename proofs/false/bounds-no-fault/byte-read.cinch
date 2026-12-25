@@ -1,0 +1,9 @@
+-- | False bounds: siphash/read.cinch's `byte-at` (a byte of a message of 1 to 3) with `<=` for
+-- `<`, so that it may read one byte past the end.
+import data/bytes as bytes
+
+byte-at: Bytes -> I64 -> U8
+byte-at b i = if 0 <= i && i <= bytes/len-i64 b then bytes/get-u8-at b i else 0
+
+main: [IO] Int
+main = if byte-at (bytes/new 8) 0 == 0 then 0 else 1

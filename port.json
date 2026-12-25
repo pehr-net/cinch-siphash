@@ -22,10 +22,64 @@
   "main.cinch",
   "package.toml",
   "port.json",
+  "proofs",
   "siphash",
   "steps",
   "upstream.json"
  ],
+ "proofs": {
+  "crypto/bounds-no-fault": {
+   "claim": "for a message, a key and a tag of every length, each byte that siphash/read, words and siphash read or write lies inside its buffer: each load and store carries its bound as a data/bytes precondition, proved from the test at its site or from the bound in last8's type. No trap is reachable there: each conversion between Nat and I64 and each Nat subtraction carries its evidence, nothing divides, and every shift and sum is a total wrapping form. It says where memory is touched, not that the tag is right: a load whose test fails gives 0. Running out of memory is outside the claim, and so is cinch-siphash.cinch, which takes addresses from Rust and Python",
+   "check": "proofs/check.cinch",
+   "proved": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "false": "proofs/false/bounds-no-fault"
+  },
+  "crypto/terminates": {
+   "claim": "the two loops of siphash/siphash, over a message's whole words, stop on every input, by a measure the checker proves: what is left before the last position a word can start at. Nothing else in siphash/read, words and siphash calls itself",
+   "check": "proofs/check.cinch",
+   "proved": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "false": "proofs/false/terminates"
+  },
+  "effects/pure-core": {
+   "claim": "no export of siphash/read, words and siphash has an effect in its type, and none of them declares a prim or an axiom or uses the standard library's raw layer",
+   "entry": "proofs/check.cinch",
+   "surface": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "false": "proofs/false/effects-ambient"
+  },
+  "effects/capability-only": {
+   "claim": "no export of siphash/read, words and siphash does input or output, so none needs a capability or takes authority without one",
+   "entry": "proofs/check.cinch",
+   "surface": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "false": "proofs/false/effects-ambient"
+  },
+  "effects/foreign-listed": {
+   "claim": "siphash/read, words and siphash call no C symbol of their own; what the standard library calls is the compiler's",
+   "entry": "proofs/check.cinch",
+   "surface": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "foreign": [],
+   "false": "proofs/false/effects-foreign"
+  }
+ },
  "steps": {
   "cinch": {
    "help": "any cinch command in the tree, on the seed compiler, given after --",

@@ -1,0 +1,9 @@
+-- | False bounds: siphash/read.cinch's `word-at` (a key's or a tag's words) without the test
+-- against the last position a word can start at.
+import data/bytes as bytes
+
+word-at: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> I64 -> U64
+word-at b lim i = if 0 <= i then bytes/load-le64-at b i else 0
+
+main: [IO] Int
+main = if word-at (bytes/new 16) 8 0 == 0 then 0 else 1

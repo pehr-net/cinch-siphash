@@ -1,0 +1,11 @@
+-- | A tag function that breaks two effects claims: it takes the rounds from the environment, so it
+-- is not pure, and it reads there with no capability in its type.
+import effect/env as env
+import siphash/siphash (Key, Rounds, Sip13, Sip24, hash64)
+
+export tag
+
+tag: Key -> Bytes -> [IO] U64
+tag k m = case env/get "SIPHASH_ROUNDS" of
+  Ok _ -> hash64 Sip13 k m
+  Err _ -> hash64 Sip24 k m

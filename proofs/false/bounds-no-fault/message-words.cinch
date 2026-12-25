@@ -1,0 +1,13 @@
+-- | False bounds: siphash/siphash.cinch's `words2` (a message's whole words) going on while the
+-- word's first byte is inside the message, not its last.
+import data/bytes as bytes
+import data/machine (wrapping-add-i64)
+
+#[decreases(lim - i)]
+words: (b: Bytes) -> (lim: { l: I64 | l < bytes/len-i64 b }) -> (i: I64) -> U64 -> U64
+words b lim i s =
+  if 0 <= i && i <= lim then words b lim (wrapping-add-i64 i 8) (bit-xor-u64 s (bytes/load-le64-at b i))
+  else s
+
+main: [IO] Int
+main = if words (bytes/new 16) 0 0 0 == 0 then 0 else 1
