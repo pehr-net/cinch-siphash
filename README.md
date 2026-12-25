@@ -105,8 +105,10 @@ trusts the lengths given with them. They say nothing of whether a tag is right; 
 
 ## Not done yet
 
-- a. **The seed compiler.** Cinch's other compiler, written in Rust, refuses this version. A repair is
-  written and not yet run.
+- a. **The seed compiler.** Cinch's other compiler, written in Rust, refuses this version, at dd48b4847 and
+  at 434950609 as published. It doesn't find that a load is in bounds in `siphash/read.cinch`, line 22
+  ("needs `Dec` evidence or a branch fact at this use"), which Stage 3 does. A repair is written and not
+  yet run.
 - b. **Proofs of the tag itself.** The next aim is that a message in pieces gives the tag of the whole.
   That is tested, not proved.
 - c. **Independence from the key in the packages.** The library inside the Rust and Python packages is
