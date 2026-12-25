@@ -28,9 +28,9 @@
 -- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
 
 import data/bytes as bytes
-import data/machine (bit-and-i64, bit-or-u64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
+import data/machine (bit-and-i64, bit-and-u64, bit-or-u64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
 import siphash/read (last8, part-at, word-at)
-import siphash/words (State, Stream, absorb1, absorb2, begin, close128, close64, compress1, compress2, last-word, round, start128, start64, xor-all)
+import siphash/words (State, Stream, absorb1, absorb2, begin, close128, close64, compress1, compress2, last-word, plus, round, start128, start64, xor-all)
 
 export Rounds (..), Key, key-from-words, key-from-bytes, hash64, hash128, Tag128 (..), tag64-bytes, tag128-bytes, tag64-from-bytes, tag128-from-bytes
 export verify64, verify128, same-tag128
@@ -75,6 +75,20 @@ words2 b lim i s =
   if 0 <= i && i <= lim then words2 b lim (wrapping-add-i64 i 8) (absorb2 s (bytes/load-le64-at b i) 8)
   else s
 
+-- The same where the stream holds no bytes over, so that each word of b is a word of the message.
+
+#[decreases(lim - i)]
+whole1: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
+whole1 b lim i st =
+  if 0 <= i && i <= lim then whole1 b lim (wrapping-add-i64 i 8) (compress1 st (bytes/load-le64-at b i))
+  else st
+
+#[decreases(lim - i)]
+whole2: (b: Bytes) -> (lim: { l: I64 | l + 8 <= bytes/len-i64 b }) -> (i: I64) -> State -> State
+whole2 b lim i st =
+  if 0 <= i && i <= lim then whole2 b lim (wrapping-add-i64 i 8) (compress2 st (bytes/load-le64-at b i))
+  else st
+
 -- | All of b into s: its whole words, then what is left as one more.
 add: Rounds -> Stream -> Bytes -> Stream
 add r s b =
@@ -82,9 +96,15 @@ add r s b =
   let n = bytes/len-i64 b in
   let k = bit-and-i64 n 7 in
   let w = part-at b lim (wrapping-sub-i64 n k) k in
+  let even = bit-and-u64 s.count 7 == 0 in
+  let c = plus s.count (wrapping-i64-to-u64 (wrapping-sub-i64 n k)) in
   case r of
-    Sip13 -> absorb1 (words1 b lim 0 s) w (wrapping-i64-to-u64 k)
-    Sip24 -> absorb2 (words2 b lim 0 s) w (wrapping-i64-to-u64 k)
+    Sip13 ->
+      if even then absorb1 (Stream (whole1 b lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
+      else absorb1 (words1 b lim 0 s) w (wrapping-i64-to-u64 k)
+    Sip24 ->
+      if even then absorb2 (Stream (whole2 b lim 0 s.state) 0 c) w (wrapping-i64-to-u64 k)
+      else absorb2 (words2 b lim 0 s) w (wrapping-i64-to-u64 k)
 
 -- | The last word in, before the closing rounds.
 #[inline(always)]
