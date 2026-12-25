@@ -112,6 +112,37 @@ trusts the lengths given with them. They say nothing of whether a tag is right; 
 - c. **Speed.** Not measured. The comparison with the Rust crate `siphasher` and the Python package
   `siphash24` is written and has not run.
 
+## Feature coverage
+
+<!-- coverage:begin -->
+Counted by function, against the Rust crate siphasher 1.0.6, and the Python package siphash24 1.9 where it has more: 35 public functions, of which 21 are planned here.
+
+| | of all functions | of the planned ones |
+|---|---|---|
+| Code | 45% (16 of 35) | 76% (16 of 21) |
+| Tests | 37% (13 of 35) | 61% (13 of 21) |
+| Proved safe | 37% (13 of 35) | 61% (13 of 21) |
+| Proved right | 0% (0 of 35) | 0% (0 of 21) |
+
+Code: we have it, for a program in Cinch; what Rust and Python can call is said elsewhere on this page. Tests: its answers were compared with the reference or an official test set. Proved safe: at least one of staying in bounds, never trapping and always ending is proved of it. Proved right: that it gives the right answer is proved. A type or a constant has nothing to prove, and is not ticked. Computed from the committed list and results, never typed in.
+
+**Not written yet:** `sip::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize`, `sip128::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize`, `sip128::Hash128: from u128`, `sip128::Hash128: into u128`, `siphash24 (Python): hexdigest`.
+
+**Left out on purpose:**
+
+- `sip::SipHasher13 and SipHasher24: new and default`, `sip128::SipHasher13 and SipHasher24: new and default`: a hasher under the all-zero key; a key is always asked for here, and that one can be given
+- `sip::SipHasher13 and SipHasher24: keys and key`, `sip128::SipHasher13 and SipHasher24: keys and key`: hands the secret key back; whoever opened the hasher has it
+- `sip::SipHasher13 and SipHasher24: Serialize and Deserialize`, `sip128::SipHasher13 and SipHasher24: Serialize and Deserialize`: writes the secret key and the state out; an option of the crate, off by default
+- `sip128::SipHasher13 and SipHasher24: finish`: half of the 128-bit tag; it is the tag's second word
+- `sip128::Hash128: as_u128 and as_u64`: differ from machine to machine; the crate itself points to the fields and to u128's own conversion
+- `sip128::Hash128: default`: a tag of zeros, which is no message's
+- `sip128::Hash128: Serialize and Deserialize`: the two words in a format of serde's; an option of the crate, off by default
+- `Debug text of every type`: text for Rust's own debugging, and a hasher's would show the key
+- `siphash24 (Python): intdigest`: the tag's 64 bits read as a signed number
+- `siphash24 (Python): a key shorter than 16 bytes, filled up with zeros`: SipHash's key is 16 bytes; a shorter one is refused here
+- `siphash24 (Python): digest_size, block_size and name`: what Python's hashlib asks a hash to say of itself
+<!-- coverage:end -->
+
 ## Working here
 
 Cinch, and anything third-party, runs only on a machine set aside for it, through the driver in

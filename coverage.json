@@ -1,0 +1,201 @@
+{
+ "reference": "the Rust crate siphasher 1.0.6, and the Python package siphash24 1.9 where it has more",
+ "counted_by": "function",
+ "claims": [
+  "crypto/bounds-no-fault",
+  "crypto/terminates"
+ ],
+ "functions": {
+  "sip::SipHasher13 and SipHasher24: new and default": {
+   "left_out": "a hasher under the all-zero key; a key is always asked for here, and that one can be given"
+  },
+  "sip::SipHasher13 and SipHasher24: new_with_keys": {
+   "ours": [
+    "siphash/siphash.cinch:key-from-words",
+    "siphash/siphash.cinch:open64"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 64-bit, the same in pieces, by the authors' code",
+    "conformance/SipHash-2-4, 64-bit, the same in pieces, by the authors' code"
+   ]
+  },
+  "sip::SipHasher13 and SipHasher24: new_with_key": {
+   "ours": [
+    "siphash/siphash.cinch:key-from-bytes",
+    "siphash/siphash.cinch:open64"
+   ],
+   "tests": [
+    "cases/siphash24_tag64"
+   ]
+  },
+  "sip::SipHasher13 and SipHasher24: keys and key": {
+   "left_out": "hands the secret key back; whoever opened the hasher has it"
+  },
+  "sip::SipHasher13 and SipHasher24: hash": {
+   "ours": [
+    "siphash/siphash.cinch:hash64"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 64-bit, authors' messages, by the authors' code",
+    "conformance/SipHash-1-3, 64-bit, made messages, by the authors' code",
+    "conformance/SipHash-2-4, 64-bit, authors' messages, by the authors' vectors and code",
+    "conformance/SipHash-2-4, 64-bit, made messages, by the authors' code"
+   ]
+  },
+  "sip::SipHasher13 and SipHasher24: write": {
+   "ours": [
+    "siphash/siphash.cinch:update64"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 64-bit, the same in pieces, by the authors' code",
+    "conformance/SipHash-2-4, 64-bit, the same in pieces, by the authors' code"
+   ]
+  },
+  "sip::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize": {},
+  "sip::SipHasher13 and SipHasher24: finish": {
+   "ours": [
+    "siphash/siphash.cinch:tag64"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 64-bit, the same in pieces, by the authors' code",
+    "conformance/SipHash-2-4, 64-bit, the same in pieces, by the authors' code"
+   ]
+  },
+  "sip::SipHasher13 and SipHasher24: Clone and Copy": {
+   "ours": [
+    "siphash/siphash.cinch:Hasher64"
+   ]
+  },
+  "sip::SipHasher13 and SipHasher24: Serialize and Deserialize": {
+   "left_out": "writes the secret key and the state out; an option of the crate, off by default"
+  },
+  "sip128::SipHasher13 and SipHasher24: new and default": {
+   "left_out": "a hasher under the all-zero key; a key is always asked for here, and that one can be given"
+  },
+  "sip128::SipHasher13 and SipHasher24: new_with_keys": {
+   "ours": [
+    "siphash/siphash.cinch:key-from-words",
+    "siphash/siphash.cinch:open128"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 128-bit, the same in pieces, by the authors' code",
+    "conformance/SipHash-2-4, 128-bit, the same in pieces, by the authors' code"
+   ]
+  },
+  "sip128::SipHasher13 and SipHasher24: new_with_key": {
+   "ours": [
+    "siphash/siphash.cinch:key-from-bytes",
+    "siphash/siphash.cinch:open128"
+   ],
+   "tests": [
+    "cases/siphash24_tag128"
+   ]
+  },
+  "sip128::SipHasher13 and SipHasher24: keys and key": {
+   "left_out": "hands the secret key back; whoever opened the hasher has it"
+  },
+  "sip128::SipHasher13 and SipHasher24: hash": {
+   "ours": [
+    "siphash/siphash.cinch:hash128"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 128-bit, authors' messages, by the authors' code",
+    "conformance/SipHash-1-3, 128-bit, made messages, by the authors' code",
+    "conformance/SipHash-2-4, 128-bit, authors' messages, by the authors' vectors and code",
+    "conformance/SipHash-2-4, 128-bit, made messages, by the authors' code"
+   ]
+  },
+  "sip128::SipHasher13 and SipHasher24: write": {
+   "ours": [
+    "siphash/siphash.cinch:update128"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 128-bit, the same in pieces, by the authors' code",
+    "conformance/SipHash-2-4, 128-bit, the same in pieces, by the authors' code"
+   ]
+  },
+  "sip128::SipHasher13 and SipHasher24: write_u8, write_u16, write_u32, write_u64 and write_usize": {},
+  "sip128::SipHasher13 and SipHasher24: finish": {
+   "left_out": "half of the 128-bit tag; it is the tag's second word"
+  },
+  "sip128::SipHasher13 and SipHasher24: finish128": {
+   "ours": [
+    "siphash/siphash.cinch:tag128"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 128-bit, the same in pieces, by the authors' code",
+    "conformance/SipHash-2-4, 128-bit, the same in pieces, by the authors' code"
+   ]
+  },
+  "sip128::SipHasher13 and SipHasher24: Clone and Copy": {
+   "ours": [
+    "siphash/siphash.cinch:Hasher128"
+   ]
+  },
+  "sip128::SipHasher13 and SipHasher24: Serialize and Deserialize": {
+   "left_out": "writes the secret key and the state out; an option of the crate, off by default"
+  },
+  "sip128::Hash128: its fields, h1 and h2": {
+   "ours": [
+    "siphash/siphash.cinch:Tag128"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 128-bit, authors' messages, by the authors' code",
+    "conformance/SipHash-1-3, 128-bit, made messages, by the authors' code",
+    "conformance/SipHash-2-4, 128-bit, authors' messages, by the authors' vectors and code",
+    "conformance/SipHash-2-4, 128-bit, made messages, by the authors' code"
+   ]
+  },
+  "sip128::Hash128: equality": {
+   "ours": [
+    "siphash/siphash.cinch:same-tag128"
+   ]
+  },
+  "sip128::Hash128: from u128": {},
+  "sip128::Hash128: into u128": {},
+  "sip128::Hash128: as_bytes": {
+   "ours": [
+    "siphash/siphash.cinch:tag128-bytes"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 128-bit, authors' messages, by the authors' code",
+    "conformance/SipHash-1-3, 128-bit, made messages, by the authors' code",
+    "conformance/SipHash-2-4, 128-bit, authors' messages, by the authors' vectors and code",
+    "conformance/SipHash-2-4, 128-bit, made messages, by the authors' code"
+   ]
+  },
+  "sip128::Hash128: as_u128 and as_u64": {
+   "left_out": "differ from machine to machine; the crate itself points to the fields and to u128's own conversion"
+  },
+  "sip128::Hash128: default": {
+   "left_out": "a tag of zeros, which is no message's"
+  },
+  "sip128::Hash128: Serialize and Deserialize": {
+   "left_out": "the two words in a format of serde's; an option of the crate, off by default"
+  },
+  "Debug text of every type": {
+   "left_out": "text for Rust's own debugging, and a hasher's would show the key"
+  },
+  "siphash24 (Python): digest": {
+   "ours": [
+    "siphash/siphash.cinch:tag64-bytes"
+   ],
+   "tests": [
+    "conformance/SipHash-1-3, 64-bit, authors' messages, by the authors' code",
+    "conformance/SipHash-1-3, 64-bit, made messages, by the authors' code",
+    "conformance/SipHash-2-4, 64-bit, authors' messages, by the authors' vectors and code",
+    "conformance/SipHash-2-4, 64-bit, made messages, by the authors' code"
+   ]
+  },
+  "siphash24 (Python): hexdigest": {},
+  "siphash24 (Python): intdigest": {
+   "left_out": "the tag's 64 bits read as a signed number"
+  },
+  "siphash24 (Python): a key shorter than 16 bytes, filled up with zeros": {
+   "left_out": "SipHash's key is 16 bytes; a shorter one is refused here"
+  },
+  "siphash24 (Python): digest_size, block_size and name": {
+   "left_out": "what Python's hashlib asks a hash to say of itself"
+  }
+ }
+}
