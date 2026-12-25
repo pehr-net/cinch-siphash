@@ -112,9 +112,16 @@
    "script": "steps/fetch.sh"
   },
   "conformance": {
-   "help": "the port's tags judged by the authors' vectors and by their code at 2-4 and 1-3 rounds, on a Stage 3 build; argument: the optimisation level (2); reads PORT_SRC/siphash",
+   "help": "the port's tags judged by the authors' vectors and by their code at 2-4 and 1-3 rounds, on a Stage 3 build; the counts into conformance/result.json; argument: the optimisation level (2); reads PORT_SRC/siphash",
    "sandbox": "build",
-   "script": "steps/conformance.sh"
+   "script": "steps/conformance.sh",
+   "bring_back": [
+    {
+     "from": "result.json",
+     "to": "conformance/result.json",
+     "as": "file"
+    }
+   ]
   },
   "disasm": {
    "help": "build an entry (ct.cinch) with Stage 3 at an optimisation level (2), run it once and disassemble it into scratch/disasm/",

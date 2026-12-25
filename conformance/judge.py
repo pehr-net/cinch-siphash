@@ -5,12 +5,17 @@
 - b. their code (siphash.c), built at 2-4 and at 1-3 rounds, on every tag the port wrote. It is
      itself held to their vectors first. They publish no vectors for SipHash-1-3.
 
-    python3 -I conformance/judge.py --source DIR --work DIR < tags
+    python3 -I conformance/judge.py --source DIR --work DIR [--result FILE] < tags
 
-Prints a line per group and exits 1 when any tag differs, is missing or is one too many.
+Prints a line per group and exits 1 when any tag differs, is missing or is one too many. FILE gets the
+counts of the port's tags, a section per group, unless the tags are too few or too many or the authors'
+code fails its own vectors: then nothing was judged.
 """
 import argparse
 import ctypes
+import datetime
+import json
+import os
 import pathlib
 import re
 import shutil
@@ -63,17 +68,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", type=pathlib.Path, required=True, help="the authors' files, as fetched")
     parser.add_argument("--work", type=pathlib.Path, required=True, help="where their code is built")
+    parser.add_argument("--result", type=pathlib.Path, help="the counts, as JSON")
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     text = (args.source / "vectors.h").read_text()
     published = {8: vectors(text, "vectors_sip64"), 16: vectors(text, "vectors_sip128")}
     reference = {(1, 3): build(args.source, args.work, 1, 3), (2, 4): build(args.source, args.work, 2, 4)}
-    bad = 0
+    bad, sections = 0, {}
     for size, rows in published.items():
         assert len(rows) == 64 and all(len(r) == size for r in rows)
         wrong = sum(reference[2, 4](*authors(n), size) != rows[n] for n in range(64))
         print(f"the authors' code against their {size * 8}-bit vectors: {64 - wrong} of 64")
         bad += wrong
+    unsound = bad
     data, at = sys.stdin.buffer.read(), 0
     for rounds in ((1, 3), (2, 4)):
         for size in (8, 16):
@@ -88,7 +95,16 @@ def main():
                     right += good
                 bad += count - right
                 by = "vectors and code" if rounds == (2, 4) and case is authors else "code"
-                print(f"SipHash-{rounds[0]}-{rounds[1]}, {size * 8}-bit, {kind}: {right} of {count} by the authors' {by}")
+                name = f"SipHash-{rounds[0]}-{rounds[1]}, {size * 8}-bit, {kind}, by the authors' {by}"
+                sections[name] = {"passed": right, "total": count}
+                print(f"{name}: {right} of {count}")
+    if args.result and at == len(data) and not unsound:
+        result = {"suite": "the authors' published vectors (vectors.h) and their code (siphash.c)",
+                  "passed": sum(s["passed"] for s in sections.values()), "total": sum(s["total"] for s in sections.values()),
+                  "date": datetime.date.today().isoformat(), "sections": sections}
+        if os.environ.get("PORT_COMMIT"):
+            result["port_commit"] = os.environ["PORT_COMMIT"]
+        args.result.write_text(json.dumps(result, indent=1) + "\n")
     if at != len(data):
         print(f"{len(data)} bytes of tags where {at} were due")
         bad += 1
