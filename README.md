@@ -143,7 +143,7 @@ Each round is a faint dot and each median a large one with its 95% interval; the
 
 Every difference is significant at p < 0.05 (Wilcoxon's signed-rank test on the paired ratios, and the 95% interval lies beyond 1 by more than 5%, the spread between separate runs) except those marked ≈.
 
-Not like for like: in 1-3/1KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not; in 1-3/64KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not; in 2-4/1KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not; in 2-4/64KiB, siphash24-py checks key length and memory layout of the key and the message, which Cinch does not.
+Not like for like: siphash24-py checks key length and memory layout of the key and the message, which Cinch does not.
 
 What each checks of its input:
 
