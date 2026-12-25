@@ -1,0 +1,147 @@
+{
+ "date": "2026-12-25T02:00:18-0600",
+ "port_commit": "c68e04a1a",
+ "machine": "cincha",
+ "opt": 2,
+ "compiler": {
+  "name": "Cinch Stage 3",
+  "upstream_rev": "dd48b48474aad47897522d8d913bd199ddaefb62",
+  "upstream_date": "2026-12-24",
+  "patches": [],
+  "tree_diff_sha256": null,
+  "stage3_sha256": "f8eb992e6eb09eedbdcd7b552e421fa644b514d3fac741a731e42035c51b7a5d",
+  "driver_sha256": "dab820ae9922a55e4379c0da7065dc1acdbc0624f1ecfbd74b5f62556c5c4d03",
+  "driver_key": "209eba4a4ccb12fb",
+  "target": "x86_64-pc-linux-gnu",
+  "llvm": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "os": "Ubuntu 26.04.1 LTS"
+ },
+ "claims": {
+  "crypto/bounds-no-fault": {
+   "claim": "for a message, a key and a tag of every length, each byte that siphash/read, words and siphash read or write lies inside its buffer: each load and store carries its bound as a data/bytes precondition, proved from the test at its site or from the bound in last8's type. No trap is reachable there: each conversion between Nat and I64 and each Nat subtraction carries its evidence, nothing divides, and every shift and sum is a total wrapping form. It says where memory is touched, not that the tag is right: a load whose test fails gives 0. Running out of memory is outside the claim, and so is cinch-siphash.cinch, which takes addresses from Rust and Python",
+   "check": "proofs/check.cinch",
+   "built": true,
+   "obligations": null,
+   "files": {
+    "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
+    "proofs/false/bounds-no-fault/byte-read.cinch": "fc93275dece78d44b579728b29c63b66f48e22e8",
+    "proofs/false/bounds-no-fault/half-read.cinch": "756f8e0c8e013401a432f1b9765862e9747b7ea5",
+    "proofs/false/bounds-no-fault/last-position.cinch": "f4a74f71b035812f9ce1e7c7bd962c22fa5966b9",
+    "proofs/false/bounds-no-fault/message-words.cinch": "ad354e468635ebe4582e798831e4b3458a9fc413",
+    "proofs/false/bounds-no-fault/tag-write.cinch": "f16e696fd8b2b910bfa0162eac0a28d0c37b6c17",
+    "proofs/false/bounds-no-fault/word-below-zero.cinch": "06a76204637564134cfe30127eab40db5abe604c",
+    "proofs/false/bounds-no-fault/word-read.cinch": "921264d2b811a4859dcc85b70ec1932e13bce9d3",
+    "siphash/read.cinch": "332677f50fcd8eb5067d708639946cf826b62b1d",
+    "siphash/siphash.cinch": "cb17ec612f4321f7c08be55398083997f4d62cd9",
+    "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
+   },
+   "false": {
+    "proofs/false/bounds-no-fault/byte-read.cinch": "refused",
+    "proofs/false/bounds-no-fault/half-read.cinch": "refused",
+    "proofs/false/bounds-no-fault/last-position.cinch": "refused",
+    "proofs/false/bounds-no-fault/message-words.cinch": "refused",
+    "proofs/false/bounds-no-fault/tag-write.cinch": "refused",
+    "proofs/false/bounds-no-fault/word-below-zero.cinch": "refused",
+    "proofs/false/bounds-no-fault/word-read.cinch": "refused"
+   },
+   "assumed": []
+  },
+  "crypto/terminates": {
+   "claim": "the two loops of siphash/siphash, over a message's whole words, stop on every input, by a measure the checker proves: what is left before the last position a word can start at. Nothing else in siphash/read, words and siphash calls itself",
+   "check": "proofs/check.cinch",
+   "built": true,
+   "obligations": null,
+   "files": {
+    "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
+    "proofs/false/terminates/no-step.cinch": "84729b717b4bfd9f06b7c146f746fe35352605ab",
+    "proofs/false/terminates/step-back.cinch": "9a29007bf29d90d378c48f0ef7766bbc63c0651d",
+    "siphash/read.cinch": "332677f50fcd8eb5067d708639946cf826b62b1d",
+    "siphash/siphash.cinch": "cb17ec612f4321f7c08be55398083997f4d62cd9",
+    "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
+   },
+   "false": {
+    "proofs/false/terminates/no-step.cinch": "refused",
+    "proofs/false/terminates/step-back.cinch": "refused"
+   },
+   "assumed": []
+  },
+  "effects/pure-core": {
+   "claim": "no export of siphash/read, words and siphash has an effect in its type, and none of them declares a prim or an axiom or uses the standard library's raw layer",
+   "entry": "proofs/check.cinch",
+   "surface": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "foreign": null,
+   "trusts": null,
+   "outcome": "proved",
+   "reasons": [],
+   "files": {
+    "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
+    "proofs/false/effects-ambient/env-key.cinch": "381b5b73aebeca5822e872b0b0fe463ca9f1260d",
+    "proofs/false/effects-ambient/env-key/tag.cinch": "44e3b62b9a554740dc581f6c9fcba75be63d8e65",
+    "proofs/false/effects-ambient/raw-load.cinch": "8c00fc6a8942d65336fa2386b0312fa75e00a9af",
+    "proofs/false/effects-ambient/raw-load/word.cinch": "cc796f3bb923a03641516e43c7c4305204ebdaa0",
+    "siphash/read.cinch": "332677f50fcd8eb5067d708639946cf826b62b1d",
+    "siphash/siphash.cinch": "cb17ec612f4321f7c08be55398083997f4d62cd9",
+    "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
+   },
+   "false": {
+    "proofs/false/effects-ambient/env-key.cinch": "refused",
+    "proofs/false/effects-ambient/raw-load.cinch": "refused"
+   }
+  },
+  "effects/capability-only": {
+   "claim": "no export of siphash/read, words and siphash does input or output, so none needs a capability or takes authority without one",
+   "entry": "proofs/check.cinch",
+   "surface": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "foreign": null,
+   "trusts": null,
+   "outcome": "proved",
+   "reasons": [],
+   "files": {
+    "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
+    "proofs/false/effects-ambient/env-key.cinch": "381b5b73aebeca5822e872b0b0fe463ca9f1260d",
+    "proofs/false/effects-ambient/env-key/tag.cinch": "44e3b62b9a554740dc581f6c9fcba75be63d8e65",
+    "proofs/false/effects-ambient/raw-load.cinch": "8c00fc6a8942d65336fa2386b0312fa75e00a9af",
+    "proofs/false/effects-ambient/raw-load/word.cinch": "cc796f3bb923a03641516e43c7c4305204ebdaa0",
+    "siphash/read.cinch": "332677f50fcd8eb5067d708639946cf826b62b1d",
+    "siphash/siphash.cinch": "cb17ec612f4321f7c08be55398083997f4d62cd9",
+    "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
+   },
+   "false": {
+    "proofs/false/effects-ambient/env-key.cinch": "refused",
+    "proofs/false/effects-ambient/raw-load.cinch": "refused"
+   }
+  },
+  "effects/foreign-listed": {
+   "claim": "siphash/read, words and siphash call no C symbol of their own; what the standard library calls is the compiler's",
+   "entry": "proofs/check.cinch",
+   "surface": [
+    "siphash/read.cinch",
+    "siphash/siphash.cinch",
+    "siphash/words.cinch"
+   ],
+   "foreign": [],
+   "trusts": null,
+   "outcome": "proved",
+   "reasons": [],
+   "files": {
+    "proofs/check.cinch": "c4f7934aee768d229380747b445d694afbed4c70",
+    "proofs/false/effects-foreign/libc-compare.cinch": "51e65000fbdcc02a541f5f8d161b4a15117475e0",
+    "proofs/false/effects-foreign/libc-compare/same.cinch": "10ace6af1069e8fdbe3169590f516f207f095718",
+    "siphash/read.cinch": "332677f50fcd8eb5067d708639946cf826b62b1d",
+    "siphash/siphash.cinch": "cb17ec612f4321f7c08be55398083997f4d62cd9",
+    "siphash/words.cinch": "23ff271940061c57fc0a3d42f7e15e204061bb3b"
+   },
+   "false": {
+    "proofs/false/effects-foreign/libc-compare.cinch": "refused"
+   }
+  }
+ }
+}
