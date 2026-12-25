@@ -98,7 +98,7 @@ the last check.
 - **No side effects:** the library does no input or output and calls no C function of its own.
 
 For each claim there are small programs with the claim made false, such as a read allowed one byte too
-far. There are 12, and the check refuses every one ([proofs/false](proofs/false)).
+far. There are 14, and the check refuses every one ([proofs/false](proofs/false)).
 
 These claims cover `siphash/`, not `cinch-siphash.cinch`, which takes addresses from Rust and Python and
 trusts the lengths given with them. They say nothing of whether a tag is right; that is tested.
