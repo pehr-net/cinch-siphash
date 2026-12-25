@@ -5,6 +5,19 @@ can't make a valid tag for a message of their own, which is why hash tables that
 strangers use it, and why it can check who sent a short message. It is one of the
 [Cinch Ports](https://github.com/pehr-net/cinch-ports).
 
+## Status
+
+Working status, 2026-12-25. **Don't rely on it for security yet.**
+
+| | |
+| --- | --- |
+| Built | SipHash-2-4 and SipHash-1-3, tags of 64 and 128 bits, for a whole message or one in pieces, by Cinch's Stage 3 compiler |
+| Tested | All 9,064 tags compared with the authors' agree, and the 6 checks of the test suite pass |
+| Proved | Nothing yet |
+| Not done | The seed compiler refuses this version; the compiled code has not been checked for branches that depend on the key; speed is not measured; it can't be called from Rust or Python yet |
+
+No fault that gives a wrong tag is known. "What has been tested" and "Not done yet" below say more.
+
 SipHash is by Jean-Philippe Aumasson and Daniel J. Bernstein. This port follows their reference code
 in C ([veorq/SipHash](https://github.com/veorq/SipHash) at 32d067603), taken under CC0-1.0.
 [NOTICE](NOTICE) has the full credits and [upstream.json](upstream.json) every pin.
@@ -12,9 +25,6 @@ in C ([veorq/SipHash](https://github.com/veorq/SipHash) at 32d067603), taken und
 **An independent port, owned by Pehr Anderson, in deference to the upstream authors.** It is not
 affiliated with or endorsed by them or by the Cinch project. Where a tag differs from theirs, the
 bug is ours.
-
-**Working status, 2026-12-25: its tags are right on every case tried, but it is unfinished. Don't
-rely on it for security yet.** "Not done yet" below says why.
 
 ## Scope
 
