@@ -1,6 +1,6 @@
 -- | SipHash on words: the state, a round, and the absorbing of up to eight message bytes held
--- in one word. Nothing here touches memory, and nothing branches on the key or the state:
--- the branches are on how many bytes were given, which a caller's lengths decide.
+-- in one word. Nothing here touches memory, and in this source nothing branches on the key or the
+-- state: the branches are on how many bytes were given, which a caller's lengths decide.
 --
 -- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
 -- The incremental form is this port's own; the reference code hashes a whole message only.

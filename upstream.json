@@ -3,6 +3,7 @@
   "siphash": {
    "repo": "https://github.com/veorq/SipHash.git",
    "branch": "master",
+   "tag": null,
    "commit": "32d067603b93b47828700880649198e0bfbbcffa",
    "licence": "CC0-1.0, taken from CC0-1.0 OR MIT OR Apache-2.0 WITH LLVM-exception",
    "licence_file": "LICENSE_CC0",

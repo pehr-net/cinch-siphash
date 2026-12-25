@@ -1,0 +1,10 @@
+{
+ "upstreams": {
+  "siphash": {
+   "since": "32d067603b93b47828700880649198e0bfbbcffa",
+   "pin_checked": "32d067603b93b47828700880649198e0bfbbcffa",
+   "commits": [],
+   "at_pin": []
+  }
+ }
+}

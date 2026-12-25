@@ -8,7 +8,6 @@
   "crates",
   "main.cinch",
   "port.json",
-  "proofs",
   "siphash",
   "steps",
   "upstream.json"

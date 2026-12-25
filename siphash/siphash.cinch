@@ -4,7 +4,13 @@
 -- One message whole: `hash64 Sip24 key message`, `hash128`. In pieces: `open64 Sip24 key`,
 -- `update64` once per piece, `tag64`; a Hasher is a value, so an earlier one can be carried on
 -- from again. A tag is one or two words; `tag64-bytes` and `tag128-bytes` give the authors'
--- byte order. Compare tags as words: `==` on them does not stop at the first difference.
+-- byte order.
+--
+-- Compare two 128-bit tags by joining both differences, `bit-or-u64 (bit-xor-u64 a.first b.first)
+-- (bit-xor-u64 a.second b.second) == 0`, never the two words with `&&` or the bytes with a compare
+-- that stops early: the time taken then tells a sender when half the tag is right.
+--
+-- Upstream (upstream.json): veorq/SipHash master at 32d067603, siphash.c, taken under CC0-1.0.
 
 import data/bytes as bytes
 import data/machine (bit-and-i64, bit-xor-u64, wrapping-add-i64, wrapping-i64-to-u64, wrapping-sub-i64)
